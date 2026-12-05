@@ -82,6 +82,8 @@
 .jr { --journal-background: url('/journal-background.svg'); }
 .jr::before { background-image:linear-gradient(to bottom,rgba(237,244,248,.18),#edf4f8 90%),var(--journal-background); background-size:cover; background-position:center top; }
 [data-color-mode=dark] .jr::before { background-image:linear-gradient(to bottom,rgba(11,17,32,.25),#0b1120 90%),var(--journal-background); }
+.jr-reading::before { background-image:linear-gradient(rgba(237,244,248,.25),rgba(237,244,248,.25)),var(--journal-background); }
+[data-color-mode=dark] .jr-reading::before { background-image:linear-gradient(rgba(11,17,32,.3),rgba(11,17,32,.3)),var(--journal-background); }
 .jr-hero,.jr-card,.jr-article,.jr-toc,.jr-friend,.jr-legacy-cards > div { -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); }
 .jr-hero { padding:clamp(1.2rem,3vw,2.4rem); margin: .5rem 0 1.25rem; }
 .jr h1 { font-size:clamp(1.8rem,3.4vw,3rem); }

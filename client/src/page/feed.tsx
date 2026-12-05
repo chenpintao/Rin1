@@ -326,7 +326,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
           />
         </Helmet>
       )}
-      <div ref={layoutRef} className="jr flex flex-row justify-center ani-show">
+      <div ref={layoutRef} className="jr jr-reading flex flex-row justify-center">
         {error && (
           <>
             <div className="jr-article flex flex-col wauto items-center justify-center space-y-2">
