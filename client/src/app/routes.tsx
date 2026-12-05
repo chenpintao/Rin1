@@ -30,6 +30,7 @@ import { TimelinePage } from "../page/timeline";
 import { WritingPage } from "../page/writing";
 import { ProfileContext } from "../state/profile";
 import { tryInt } from "../utils/int";
+import { legacyTagName } from "../utils/legacy-tag-path";
 import { useTranslation } from "react-i18next";
 
 export function AppRoutes() {
@@ -66,7 +67,11 @@ export function AppRoutes() {
       </AppRoute>
 
       <AppRoute path="/hashtag/:name">
-        {(params) => <HashtagPage name={params.name || ""} />}
+        {(params) => {
+          // Wouter decodes URI characters but leaves reserved escapes intact. Decode
+          // the original segment once so tags containing %, / or # remain distinct.
+          return <HashtagPage name={legacyTagName(window.location.pathname, params.name || "")} />;
+        }}
       </AppRoute>
 
       <AppRoute path="/search/:keyword">

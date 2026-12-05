@@ -452,7 +452,8 @@ export function MarkdownEditor({ content, setContent, placeholder = "> Write you
               onMount={handleEditorMount}
               height={height}
               defaultLanguage="markdown"
-              defaultValue={content}
+              value={content}
+              loading={<textarea aria-label={t('edit')} value={content} onChange={event => setContent(event.target.value)} placeholder={placeholder} style={{ height, width: '100%', resize: 'vertical', padding: '1rem' }} />}
               theme={colorMode === "dark" ? "vs-dark" : "light"}
               options={{
                 wordWrap: "on",

@@ -6,6 +6,7 @@ import { client } from "../app/runtime"
 import {useSiteConfig} from "../hooks/useSiteConfig";
 import {siteName} from "../utils/constants"
 import {useTranslation} from "react-i18next";
+import { PageShell } from "../components/blog/page-shell";
 
 interface FeedItem {
     id: number;
@@ -59,19 +60,9 @@ export function TimelinePage() {
                 <meta property="og:url" content={document.URL} />
             </Helmet>
             <Waiting for={feeds}>
-                <main className="w-full flex flex-col justify-center items-center mb-8 ani-show">
-                    <div className="wauto text-start text-black dark:text-white py-4 text-4xl font-bold">
-                        <p>
-                            {t('timeline')}
-                        </p>
-                        <div className="flex flex-row justify-between">
-                            <p className="text-sm mt-4 text-neutral-500 font-normal">
-                                {t('article.total$count', { count: length })}
-                            </p>
-                        </div>
-                    </div>
+                <PageShell kicker="FIELD NOTES / TIMELINE" title={t('timeline')} description={t('article.total$count', { count: length })} aside={false}>
                     {feeds && Object.keys(feeds).sort((a, b) => parseInt(b) - parseInt(a)).map(year => (
-                        <div key={year} className="wauto flex flex-col justify-center items-start">
+                        <div key={year} className="jr-card flex flex-col justify-center items-start">
                             <h1 className="flex flex-row items-center space-x-2">
                                 <span className="text-2xl font-bold t-primary ">
                                     {t('year$year', { year: year })}
@@ -88,7 +79,7 @@ export function TimelinePage() {
                             </div>
                         </div>
                     ))}
-                </main>
+                </PageShell>
             </Waiting>
         </>
     )

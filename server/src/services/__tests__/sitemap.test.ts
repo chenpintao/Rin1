@@ -44,14 +44,15 @@ describe("SitemapService", () => {
 
     const sitemap = await requestCtx.app.request("https://blog.example/sitemap.xml", { method: "GET" }, env);
     const xml = await sitemap.text();
-    expect(xml).toContain("https://blog.example/published");
-    expect(xml).toContain("https://blog.example/about");
-    expect(xml).not.toContain("https://blog.example/unlisted");
-    expect(xml).not.toContain("https://blog.example/about-draft");
-    expect(xml).toContain("https://blog.example/hashtag/public-tag");
-    expect(xml).toContain("https://blog.example/hashtag/about-tag");
-    expect(xml).not.toContain("https://blog.example/hashtag/unlisted-tag");
-    expect(xml).not.toContain("https://blog.example/hashtag/draft-tag");
+    expect(xml).toContain("<loc>https://blog.example/blog/published</loc>");
+    expect(xml).toContain("<loc>https://blog.example/about</loc>");
+    expect(xml).toContain("<loc>https://blog.example/blog/about</loc>");
+    expect(xml).not.toContain("<loc>https://blog.example/blog/unlisted</loc>");
+    expect(xml).not.toContain("<loc>https://blog.example/blog/about-draft</loc>");
+    expect(xml).toContain("<loc>https://blog.example/tags?tag=public-tag</loc>");
+    expect(xml).toContain("<loc>https://blog.example/tags?tag=about-tag</loc>");
+    expect(xml).not.toContain("<loc>https://blog.example/tags?tag=unlisted-tag</loc>");
+    expect(xml).not.toContain("<loc>https://blog.example/tags?tag=draft-tag</loc>");
     expect(getCalls).toBe(0);
     expect(putCalls).toBe(0);
 
@@ -80,7 +81,7 @@ describe("SitemapService", () => {
     ctx.sqlite.exec(`INSERT INTO feeds (id, title, content, uid, draft, listed) VALUES (1, 'Published', 'Content', 1, 0, 1)`);
 
     const sitemap = await ctx.app.request("https://other.example/sitemap.xml", { method: "GET" }, env);
-    expect(await sitemap.text()).toContain("https://canonical.example/feed/1");
+    expect(await sitemap.text()).toContain("<loc>https://canonical.example/blog/1</loc>");
     const robots = await ctx.app.request("https://other.example/robots.txt", { method: "GET" }, env);
     expect(await robots.text()).toContain("Sitemap: https://canonical.example/sitemap.xml");
     expect(keys).toEqual(["cache/sitemap.xml", "cache/robots.txt"]);

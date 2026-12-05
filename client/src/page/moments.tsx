@@ -13,6 +13,7 @@ import { useAlert, useConfirm } from "../components/dialog"
 import { MarkdownEditor } from "../components/markdown_editor"
 import { Waiting } from "../components/loading"
 import { MomentItem } from "../components/moment_item"
+import { PageShell } from "../components/blog/page-shell"
 
 interface Moment {
     id: number;
@@ -173,11 +174,8 @@ export function MomentsPage() {
                 <meta property="og:url" content={document.URL} />
             </Helmet>
             <Waiting for={!loading}>
-                <main className="w-full flex flex-col justify-center items-center mb-8 ani-show">
-                    <div className="wauto text-start text-black dark:text-white py-4 text-4xl font-bold">
-                        <p>
-                            {t('moments.title')}
-                        </p>
+                <PageShell kicker="FIELD NOTES / MOMENTS" title={t('moments.title')} aside={false}>
+                    <div className="jr-card">
                         <div className="flex flex-row justify-between items-center">
                             <p className="text-sm mt-4 text-neutral-500 font-normal">
                                 {t('moments.total$count', { count: length })}
@@ -193,7 +191,7 @@ export function MomentsPage() {
                         </div>
                     </div>
                     
-                    <div className="wauto">
+                    <div>
                         {moments && moments.length > 0 ? (
                             <div className="space-y-6">
                                 {moments.map((moment) => (
@@ -223,7 +221,7 @@ export function MomentsPage() {
                             </div>
                         </Waiting>
                     </div>
-                </main>
+                </PageShell>
             </Waiting>
             
             <Modal

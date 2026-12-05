@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Helmet } from 'react-helmet';
 import { useTranslation } from "react-i18next";
-import { Link } from "wouter";
 import { HashTag } from "../components/hashtag";
 import { Waiting } from "../components/loading";
 import { client } from "../app/runtime";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { siteName } from "../utils/constants";
+import { PageShell } from "../components/blog/page-shell";
 
 type Hashtag = {
     id: number;
@@ -57,11 +57,8 @@ export function HashtagsPage() {
                 <meta property="og:url" content={document.URL} />
             </Helmet>
             <Waiting for={hashtags}>
-                <main className="w-full flex flex-col justify-center items-center mb-8 ani-show">
-                    <div className="wauto text-start py-4 text-4xl font-bold">
-                        <p className="text-black dark:text-white">
-                            {t('hashtags')}
-                        </p>
+                <PageShell kicker="FIELD NOTES / TAGS" title={t('hashtags')} aside={false}>
+                    <div className="jr-card">
                         <div className="flex flex-row justify-between">
                             <p className="text-sm mt-4 text-neutral-500 font-normal">
                                 {t('total_tags', { count: sortedHashtags?.length || 0 })}
@@ -84,14 +81,12 @@ export function HashtagsPage() {
                         </div>
                     </div>
 
-                    <div className="wauto flex flex-col flex-wrap items-start justify-start mt-2">
-                        {sortedHashtags?.map((hashtag, index) => {
+                    <div className="jr-card flex flex-col flex-wrap items-start justify-start mt-2">
+                        {sortedHashtags?.map((hashtag) => {
                             return (
-                                <div key={index} className="flex min-w-0 w-full flex-row">
+                                <div key={hashtag.id} className="flex min-w-0 w-full flex-row">
                                     <div className="m-2 flex min-w-0 w-full flex-row items-center space-x-4 rounded-2xl duration-300">
-                                        <Link href={`/hashtag/${hashtag.name}`} className="min-w-0 text-base t-primary hover:text-theme text-pretty">
-                                            <HashTag name={hashtag.name} />
-                                        </Link>
+                                        <HashTag name={hashtag.name} />
                                         <div className="flex-1" />
                                         <span className="shrink-0 text-sm t-secondary">
                                             {t("article.total_short$count", { count: hashtag.feeds })}
@@ -101,7 +96,7 @@ export function HashtagsPage() {
                             )
                         })}
                     </div>
-                </main>
+                </PageShell>
             </Waiting>
         </>
     )

@@ -92,19 +92,21 @@ async function generateSitemapXml(env: Env, db: DB, requestUrl?: string): Promis
 
   // 聚合页面：各自携带对应数据源的最新更新时间
   addUrl("/", latestFeedUpdatedAt);
-  addUrl("/timeline", latestFeedUpdatedAt);
+  addUrl("/blog", latestFeedUpdatedAt);
+  addUrl("/archive", latestFeedUpdatedAt);
+  addUrl("/about");
   addUrl("/moments", momentRows[0]?.updatedAt);
   addUrl("/friends", friendRows[0]?.updatedAt);
-  addUrl("/hashtags", latestHashtagUpdatedAt);
+  addUrl("/tags", latestHashtagUpdatedAt);
 
-  // 文章：优先使用 alias，否则回退到 /feed/:id
+  // 使用新版文章地址，避免旧别名与栏目路径冲突；旧地址继续由客户端兼容。
   for (const feed of feedRows) {
-    addUrl(feed.alias ? `/${encodeURIComponent(feed.alias)}` : `/feed/${feed.id}`, feed.updatedAt);
+    addUrl(`/blog/${encodeURIComponent(feed.alias || String(feed.id))}`, feed.updatedAt);
   }
 
   // 标签页面
   for (const tag of hashtagRows) {
-    addUrl(`/hashtag/${encodeURIComponent(tag.name)}`, tag.updatedAt);
+    addUrl(`/tags?tag=${encodeURIComponent(tag.name)}`, tag.updatedAt);
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join(

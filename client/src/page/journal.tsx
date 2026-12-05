@@ -1,5 +1,5 @@
 import type { FeedListResponse } from '@rin/api';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { Helmet } from 'react-helmet';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useSearch } from 'wouter';
@@ -11,7 +11,9 @@ import './journal.css';
 import { JournalContacts } from '../components/journal-contacts';
 import { HomeHero } from '../components/blog/home-hero';
 import { BlogSidebar } from '../components/blog/blog-sidebar';
-import { CATEGORY_TAGS as categories, getPostCategory, getPostTags, getPostHref as href, formatPostDate } from '../utils/post-meta';
+import { CATEGORY_TAGS as categories, getPostCategory, getPostHref as href, formatPostDate } from '../utils/post-meta';
+import { PostCard } from '../components/blog/page-shell';
+import { ClickSpark } from '../components/blog/click-spark';
 
 type Post = FeedListResponse['data'][number];
 const category = (p: Post) => getPostCategory(p.hashtags);
@@ -43,14 +45,6 @@ function usePosts(enabled: boolean) {
   return { posts, status, retry: () => retry(a => a + 1) };
 }
 
-function Card({ post }: { post: Post }) {
-  return <motion.article className="jr-card" variants={enter} initial="hidden" whileInView="show" viewport={{ once: true }}>
-    <small>{date(post)}　/　{category(post) || 'NOTE'}</small>
-    <h3><Link href={href(post)}>{post.title}</Link></h3><p>{post.summary}</p>
-    <div className="jr-chips">{getPostTags(post.hashtags).map(tag => <Link key={tag.id} href={'/blog?tag=' + encodeURIComponent(tag.name)}>#{tag.name}</Link>)}</div>
-  </motion.article>;
-}
-
 export function Journal({ view }: { view: 'home'|'blog'|'tags'|'archive'|'about' }) {
   const site = useSiteConfig();
   const { t } = useTranslation();
@@ -60,8 +54,24 @@ export function Journal({ view }: { view: 'home'|'blog'|'tags'|'archive'|'about'
   const [, navigate] = useLocation();
   const tag = params.get('tag') || '', cat = params.get('category') || '', q = params.get('q') || '';
   const [count, setCount] = useState(6);
+  const sentinel = useRef<HTMLDivElement>(null);
   useEffect(() => setCount(6), [tag, cat, q, view]);
+  useEffect(() => {
+    const node = sentinel.current;
+    if (!node || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) setCount(current => current + 6);
+    }, { rootMargin: '300px' });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [view, status, count, tag, cat, q]);
+  useEffect(() => {
+    if (view !== 'archive' || status !== 'ready') return;
+    const id = window.location.hash.slice(1);
+    if (/^year-\d{4}$/.test(id)) document.getElementById(id)?.scrollIntoView();
+  }, [view, status]);
   const tags = [...new Set(posts.flatMap(p => p.hashtags.map(h => h.name)))].sort();
+  const tagCounts = new Map(tags.map(name => [name, posts.filter(p => p.hashtags.some(h => h.name === name)).length]));
   const filtered = posts.filter(p => (!cat || category(p) === cat) && (!tag || p.hashtags.some(h => h.name === tag)) && [p.title, p.summary, ...p.hashtags.map(h => h.name)].join(' ').toLowerCase().includes(q.trim().toLowerCase()));
   const months = [...new Set(posts.map(p => date(p).slice(0, 7)))].sort().reverse();
   function filter(key: string, value: string) {
@@ -69,7 +79,7 @@ export function Journal({ view }: { view: 'home'|'blog'|'tags'|'archive'|'about'
     navigate('/' + view + (params.size ? '?' + params.toString() : ''), { replace: true });
   }
   const title = { home: site.name, blog: t('article.title'), tags: t('hashtags'), archive: t('journal.archive', '归档'), about: t('about.title') }[view];
-  return <MotionConfig reducedMotion="user"><main className="jr"><Helmet><title>{view === 'home' ? site.name : title + ' · ' + site.name}</title></Helmet>
+  return <MotionConfig reducedMotion="user"><main className="jr"><ClickSpark /><Helmet><title>{view === 'home' ? site.name : title + ' · ' + site.name}</title></Helmet>
     {view === 'home' ? <HomeHero name={site.name} description={site.description} total={status === 'ready' ? posts.length : undefined} tags={tags.length} updated={posts.reduce((latest,p) => p.updatedAt > latest ? p.updatedAt : latest,'')} /> : <motion.header className="jr-hero" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: .08 } } }}>
       <motion.small variants={enter}>FIELD NOTES　 /　 {view.toUpperCase()}</motion.small>
       <motion.h1 variants={enter}>{title}</motion.h1>
@@ -79,8 +89,8 @@ export function Journal({ view }: { view: 'home'|'blog'|'tags'|'archive'|'about'
       {view === 'about' ? <article className="jr-card"><small>PROFILE.SH</small><h2>$ whoami</h2><p>{site.name} · {site.description}</p><h3>$ stack</h3><p>React · TypeScript · Cloudflare Workers · D1</p><JournalContacts /></article> : <>
         {view === 'home' && <h2>{t('journal.latest', '最新文章')}</h2>}
         {view === 'blog' && <div className="jr-card jr-filters"><input type="search" placeholder={t('journal.search', '搜索文章')} aria-label={t('journal.search', '搜索文章')} value={q} onChange={e => filter('q', e.target.value)} /><select aria-label={t('journal.category', '分类')} value={cat} onChange={e => filter('category', e.target.value)}><option value="">{t('journal.categories', '全部分类')}</option>{categories.map(c => <option key={c}>{c}</option>)}</select><select aria-label={t('hashtags')} value={tag} onChange={e => filter('tag', e.target.value)}><option value="">{t('hashtags')}</option>{tags.map(s => <option key={s}>{s}</option>)}</select></div>}
-        {view === 'tags' && <div className="jr-chips jr-card">{tags.map(s => <button type="button" aria-pressed={tag === s} key={s} onClick={() => filter('tag', tag === s ? '' : s)}>#{s}</button>)}</div>}
-        {status === 'loading' ? <p role="status">{t('journal.loading','正在读取文章…')}</p> : status === 'error' ? <p role="alert">{t('journal.error','文章读取失败。')} <button onClick={retry}>{t('journal.retry','重试')}</button></p> : !filtered.length ? <p>{t('journal.empty','没有匹配的文章。')}</p> : view === 'archive' ? months.map(month => <article className="jr-card" key={month} id={'month-' + month}><small>ARCHIVE</small><h2>{month}</h2>{posts.filter(p => date(p).startsWith(month)).sort((a,b) => date(b).localeCompare(date(a))).map(p => <p className="jr-entry" key={p.id}><small>{date(p)}</small>　<Link href={href(p)}>{p.title}</Link><br/><small>{p.hashtags.map(h => '#'+h.name).join('　')}</small></p>)}</article>) : <div key={[tag,cat,q].join('|')}>{filtered.slice(0, view === 'home' ? 5 : count).map(p => <Card key={p.id} post={p} />)}{view !== 'home' && count < filtered.length && <button className="jr-cta" onClick={() => setCount(count+6)}>{t('journal.more','加载更多')}</button>}</div>}
+        {view === 'tags' && <div className="jr-chips jr-card">{tags.map(s => <button type="button" aria-pressed={tag === s} key={s} onClick={() => filter('tag', tag === s ? '' : s)}>#{s} · {tagCounts.get(s)}</button>)}</div>}
+        {status === 'loading' ? <p role="status">{t('journal.loading','正在读取文章…')}</p> : status === 'error' ? <p role="alert">{t('journal.error','文章读取失败。')} <button onClick={retry}>{t('journal.retry','重试')}</button></p> : !filtered.length ? <p>{t('journal.empty','没有匹配的文章。')}</p> : view === 'archive' ? months.map((month, index) => <article className="jr-card" key={month} id={'month-' + month}>{(index === 0 || months[index - 1].slice(0, 4) !== month.slice(0, 4)) && <span id={'year-' + month.slice(0, 4)} />}<small>ARCHIVE</small><h2>{month}</h2>{posts.filter(p => date(p).startsWith(month)).sort((a,b) => date(b).localeCompare(date(a))).map(p => <p className="jr-entry" key={p.id}><small>{date(p)}</small>　<Link href={href(p)}>{p.title}</Link><br/><small>{p.hashtags.map(h => '#'+h.name).join('　')}</small></p>)}</article>) : <motion.div key={[tag,cat,q].join('|')} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: .2 }}>{filtered.slice(0, view === 'home' ? 5 : count).map(p => <PostCard key={p.id} post={p} />)}{view !== 'home' && count < filtered.length && <div ref={sentinel}><button className="jr-cta" onClick={() => setCount(current => current + 6)}>{t('journal.more','加载更多')}</button></div>}</motion.div>}
       </>}
     </section><BlogSidebar posts={posts} admin={Boolean(admin)} /></div>
   </main></MotionConfig>;

@@ -13,6 +13,7 @@ import { ProfileContext } from "../state/profile";
 
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { siteName } from "../utils/constants";
+import { PageShell } from "../components/blog/page-shell";
 
 
 type FriendItem = {
@@ -94,14 +95,14 @@ export function FriendsPage() {
             <meta property="og:url" content={document.URL} />
         </Helmet>
         <Waiting for={friendsAvailable.length !== 0 || friendsUnavailable.length !== 0 || status === "idle"}>
-            <main className="w-full flex flex-col justify-center items-center mb-8 t-primary ani-show">
+            <PageShell kicker="FIELD NOTES / FRIENDS" title={t('friends.title')} aside={false}>
                 <FriendList title={t('friends.title')} show={friendsAvailable.length > 0} friends={friendsAvailable} />
                 <FriendList title={t('friends.left')} show={friendsUnavailable.length > 0} friends={friendsUnavailable} />
                 <FriendList title={t('friends.review.waiting')} show={waitList.length > 0} friends={waitList} />
                 <FriendList title={t('friends.review.rejected')} show={refusedList.length > 0} friends={refusedList} />
                 <FriendList title={t('friends.my_apply')} show={profile?.permission !== true && apply !== undefined} friends={apply ? [apply] : []} />
                 {profile && (profile.permission || config.get("friend_apply_enable")) &&
-                    <div className="wauto t-primary flex text-start text-2xl font-bold mt-8">
+                    <div className="flex text-start text-2xl font-bold mt-8">
                         <FlatPanel className="md:basis-1/2 p-6">
                             <p>
                                 {profile.permission ? t('friends.create') : t('friends.apply')}
@@ -118,7 +119,7 @@ export function FriendsPage() {
                         </FlatPanel>
                     </div>
                 }
-            </main>
+            </PageShell>
         </Waiting>
         <AlertUI />
     </>)
@@ -128,12 +129,12 @@ function FriendList({ title, show, friends }: { title: string, show: boolean, fr
     return (<>
         {
             show && <>
-                <div className="wauto text-start py-4">
+                <div className="text-start py-4">
                     <p className="text-sm mt-4 text-neutral-500 font-normal">
                         {title}
                     </p>
                 </div>
-                <div className="wauto grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <div className="jr-friend-grid">
                     {friends.map((friend) => (
                         <Friend key={friend.id} friend={friend} />
                     ))}
@@ -199,7 +200,8 @@ function Friend({ friend }: { friend: FriendItem }) {
     ]
     return (
         <>
-            <a title={friend.name} href={friend.url} target="_blank" rel="noopener noreferrer" className="relative flex min-w-0 w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-w p-4 bg-button">
+            <div className="jr-friend">
+              <a title={friend.name} href={friend.url} target="_blank" rel="noopener noreferrer" className="jr-friend-link">
                 <ImageWithFallback
                     className="h-16 w-16 rounded-full"
                     imageClassName={friend.health.length > 0 ? "grayscale" : ""}
@@ -210,11 +212,12 @@ function Friend({ friend }: { friend: FriendItem }) {
                 {friend.health.length == 0 && <p className="line-clamp-2 max-w-full text-center text-sm text-neutral-500 [overflow-wrap:anywhere]">{friend.desc}</p>}
                 {friend.accepted !== 1 && <p className={`${friend.accepted === 0 ? "t-primary" : "text-theme"}`}>{statusOption[friend.accepted + 1].label}</p>}
                 {friend.health.length > 0 && <p className="max-w-full text-center text-sm text-gray-500 [overflow-wrap:anywhere]">{errorHumanize(friend.health)}</p>}
-                {(profile?.permission || profile?.id === friend.uid) && <>
-                    <button onClick={(e) => { e.preventDefault(); setIsOpen(true) }} className="absolute top-0 right-0 m-2 px-2 py-1 bg-secondary t-primary rounded-full bg-button">
-                        <i className="ri-settings-line"></i>
-                    </button></>}
-            </a>
+              </a>
+              {(profile?.permission || profile?.id === friend.uid) &&
+                <button type="button" onClick={() => setIsOpen(true)} aria-label={t('update$sth', { sth: friend.name })} className="jr-friend-edit">
+                    <i className="ri-settings-line" aria-hidden="true"></i>
+                </button>}
+            </div>
 
             <Modal
                 isOpen={modalIsOpen}

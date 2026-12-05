@@ -22,6 +22,7 @@ import { Tips } from "../components/tips";
 import mermaid from "mermaid";
 import { AdjacentSection } from "../components/adjacent_feed.tsx";
 import { stripImageUrlMetadata } from "../utils/image-upload";
+import "./journal.css";
 
 function isProtectedFeedPayload(payload: unknown): payload is ProtectedFeed {
     return typeof payload === "object" && payload !== null && (payload as ProtectedFeed).protected === true;
@@ -325,10 +326,10 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
           />
         </Helmet>
       )}
-      <div ref={layoutRef} className="w-full flex flex-row justify-center ani-show">
+      <div ref={layoutRef} className="jr flex flex-row justify-center ani-show">
         {error && (
           <>
-            <div className="flex flex-col wauto rounded-[10px] bg-w m-2 p-6 items-center justify-center space-y-2">
+            <div className="jr-article flex flex-col wauto items-center justify-center space-y-2">
               <h1 className="text-xl font-bold t-primary">{error}</h1>
               {error === "Not found" && id === "about" && (
                 <Tips value={t("about.notfound")} />
@@ -343,7 +344,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
         {protectedFeed && !feed && !error && (
           <main className="wauto">
             <article
-              className="rounded-[10px] bg-w m-2 px-6 py-8 flex flex-col items-center text-center"
+              className="jr-article flex flex-col items-center text-center"
               aria-label={protectedFeed.title ?? "Unnamed"}
             >
               <i className="ri-lock-2-line text-5xl t-secondary mb-4" aria-hidden="true" />
@@ -424,7 +425,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
               style={contentWidthPct != null ? { width: `${contentWidthPct}%` } : undefined}
             >
               <article
-                className="rounded-[10px] bg-w m-2 px-6 py-4"
+                className="jr-article"
                 aria-label={feed.title ?? "Unnamed"}
               >
                 <div className="flex justify-between">
@@ -521,7 +522,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
                     ) : null}
                   </div>
                 )}
-                <div className="mx-auto w-full max-w-[780px] [&_blockquote]:border-l-cyan-500 [&_blockquote]:bg-cyan-500/5 [&_blockquote]:px-4 [&_blockquote]:py-2"><Markdown content={feed.content} /></div>
+                <div className="jr-prose"><Markdown content={feed.content} /></div>
                 <div className="mt-6 flex flex-col gap-2">
                   {hashtags.length > 0 && (
                     <div className="flex flex-row flex-wrap gap-x-2">
@@ -550,7 +551,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
               {resizeHandles}
             </main>
             <div ref={tocWrapRef} className={contentWidthPct == null ? "w-80 hidden lg:block relative" : "relative hidden lg:block min-w-0 flex-1"}>
-              <div className={`start-0 end-0 top-[5.5rem] sticky w-80 ${contentWidthPct != null && !tocAvailable ? "hidden" : ""}`}>
+              <div className={`jr-toc start-0 end-0 top-[5.5rem] sticky w-80 ${contentWidthPct != null && !tocAvailable ? "hidden" : ""}`}>
                 <TOC />
               </div>
             </div>
@@ -667,7 +668,7 @@ function CommentInput({
     }
   }
   return (
-    <div className="w-full rounded-[10px] bg-w t-primary p-6 items-end flex flex-col">
+    <div className="jr-card w-full items-end flex flex-col">
       <div className="flex flex-col w-full items-start mb-4">
         <label htmlFor="comment">{t("comment.title")}</label>
       </div>
@@ -675,12 +676,12 @@ function CommentInput({
         <textarea
           id="comment"
           placeholder={t("comment.placeholder.title")}
-          className="bg-w w-full h-24 rounded-lg"
+          className="jr-field h-24"
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
         <button
-          className="mt-4 bg-theme text-white px-4 py-2 rounded-full"
+          className="jr-btn mt-4"
           onClick={submit}
         >
           {t("comment.submit")}
@@ -689,33 +690,33 @@ function CommentInput({
         <input
           type="text"
           placeholder={t("comment.guest_name_placeholder")}
-          className="bg-w w-full rounded-lg px-3 py-2 mb-2 border border-gray-200 dark:border-gray-700"
+          className="jr-field mb-2"
           value={guestName}
           onChange={(e) => setGuestName(e.target.value)}
         />
         <input
           type="email"
           placeholder={t("comment.guest_email_placeholder")}
-          className="bg-w w-full rounded-lg px-3 py-2 mb-2 border border-gray-200 dark:border-gray-700"
+          className="jr-field mb-2"
           value={guestEmail}
           onChange={(e) => setGuestEmail(e.target.value)}
         />
         <input
           type="url"
           placeholder={t("comment.guest_website_placeholder")}
-          className="bg-w w-full rounded-lg px-3 py-2 mb-2 border border-gray-200 dark:border-gray-700"
+          className="jr-field mb-2"
           value={guestWebsite}
           onChange={(e) => setGuestWebsite(e.target.value)}
         />
         <textarea
           id="comment"
           placeholder={t("comment.placeholder.title")}
-          className="bg-w w-full h-24 rounded-lg"
+          className="jr-field h-24"
           value={content}
           onChange={(e) => setContent(e.target.value)}
         />
         <button
-          className="mt-4 bg-theme text-white px-4 py-2 rounded-full"
+          className="jr-btn mt-4"
           onClick={submit}
         >
           {t("comment.submit")}
@@ -848,7 +849,7 @@ function CommentItem({
         alt={commenterName}
         className="mt-4 h-8 w-8 rounded-full"
       />
-      <div className="flex flex-col flex-1 w-0 ml-2 bg-w rounded-xl p-4">
+      <div className="jr-card flex flex-col flex-1 w-0 ml-2 p-4">
         <div className="flex min-w-0 flex-row items-center gap-2">
           <span className="min-w-0 truncate text-base font-bold t-primary">
             {commenterName}

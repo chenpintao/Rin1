@@ -7,6 +7,7 @@ import { client } from "../app/runtime"
 
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { siteName } from "../utils/constants"
+import { PageShell } from "../components/blog/page-shell";
 
 
 type FeedsData = {
@@ -38,12 +39,11 @@ export function HashtagPage({ name }: { name: string }) {
     const siteConfig = useSiteConfig();
     const [status, setStatus] = useState<'loading' | 'idle'>('idle')
     const [hashtag, setHashtag] = useState<FeedsData>()
-    const feedListClass = siteConfig.feedLayout === "masonry" ? "wauto columns-1 gap-5 md:columns-2" : "wauto flex flex-col";
+    const feedListClass = siteConfig.feedLayout === "masonry" ? "jr-legacy-cards columns-1 gap-5 md:columns-2" : "jr-legacy-cards flex flex-col";
     const hashtagFeeds = Array.isArray(hashtag?.feeds) ? hashtag.feeds : [];
     const ref = useRef("")
     function fetchFeeds() {
-        const nameDecoded = decodeURI(name)
-        client.tag.get(nameDecoded).then(({ data }) => {
+        client.tag.get(name).then(({ data }) => {
             if (data) {
                 setHashtag(data as any)
                 setStatus('idle')
@@ -67,17 +67,7 @@ export function HashtagPage({ name }: { name: string }) {
                 <meta property="og:url" content={document.URL} />
             </Helmet>
             <Waiting for={hashtag || status === 'idle'}>
-                <main className="w-full flex flex-col justify-center items-center mb-8">
-                    <div className="wauto text-start text-black dark:text-white py-4 text-4xl font-bold">
-                        <p>
-                            {hashtag?.name}
-                        </p>
-                        <div className="flex flex-row justify-between">
-                            <p className="text-sm mt-4 text-neutral-500 font-normal">
-                                {t('article.total$count', { count: hashtagFeeds.length })}
-                            </p>
-                        </div>
-                    </div>
+                <PageShell kicker="FIELD NOTES / TAG" title={hashtag?.name || name} description={t('article.total$count', { count: hashtagFeeds.length })} aside={false}>
                     <Waiting for={status === 'idle'}>
                         <div className={feedListClass}>
                             {hashtagFeeds.map(({ id, ...feed }: any) => (
@@ -85,7 +75,7 @@ export function HashtagPage({ name }: { name: string }) {
                             ))}
                         </div>
                     </Waiting>
-                </main>
+                </PageShell>
             </Waiting>
         </>
     )
