@@ -1,4 +1,5 @@
 {
+  "journal": { "home": "首頁", "archive": "彙整", "read": "瀏覽文章", "latest": "最新文章", "search": "搜尋文章", "category": "分類", "categories": "全部分類", "loading": "正在載入文章…", "error": "文章載入失敗。", "retry": "重試", "empty": "沒有符合條件的文章。", "more": "載入更多", "top": "回到頂端" },
   "about": {
     "notfound": "將文章別名設定為 about 可以創建關於頁面",
     "title": "關於"

@@ -228,7 +228,8 @@ export function Markdown({ content }: { content: string }) {
 
           if (isCodeBlock) {
             return (
-              <div className="relative group">
+              <div className="relative my-4 overflow-hidden rounded-xl border border-slate-400/25">
+                <div className="bg-slate-100 px-4 py-2 font-mono text-xs uppercase tracking-wider text-slate-600 dark:bg-slate-900 dark:text-slate-300">{language || 'text'}</div>
                 <SyntaxHighlighter
                   PreTag="div"
                   className="rounded"
@@ -238,14 +239,15 @@ export function Markdown({ content }: { content: string }) {
                       ? vscDarkPlus
                       : base16AteliersulphurpoolLight
                   }
-                  wrapLongLines={true}
+                  customStyle={{ margin: 0, padding: '1rem', overflowX: 'auto' }}
+                  wrapLongLines={false}
                   codeTagProps={{ style: codeBlockStyle }}
                 >
                   {String(children).replace(/\n$/, "")}
                 </SyntaxHighlighter>
-                <button className="absolute top-1 right-1 px-2 py-1 bg-w rounded-md text-sm bg-hover select-none invisible group-hover:visible"
-                  onClick={() => {
-                    navigator.clipboard.writeText(String(children));
+                <button type="button" className="absolute top-0 right-1 px-2 py-1 bg-w rounded-md text-sm bg-hover select-none"
+                  onClick={async () => {
+                    try { await navigator.clipboard.writeText(String(children)); } catch { return; }
                     setCopied(true);
                     setTimeout(() => setCopied(false), 2000);
                   }}

@@ -1,4 +1,5 @@
 {
+  "journal": { "home": "首页", "archive": "归档", "read": "浏览文章", "latest": "最新文章", "search": "搜索文章", "category": "分类", "categories": "全部分类", "loading": "正在读取文章…", "error": "文章读取失败。", "retry": "重试", "empty": "没有匹配的文章。", "more": "加载更多", "top": "返回顶部" },
   "about": {
     "notfound": "将文章别名设置为 about 可以创建关于页面",
     "title": "关于"

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { useTranslation } from "react-i18next";
 import Popup from "reactjs-popup";
 import { useLocation } from "wouter";
 import type { Profile } from "../../../state/profile";
@@ -7,6 +9,9 @@ import { NavBar } from "./nav-bar";
 
 export function Menu({ profile }: { profile?: Profile | null }) {
   const [isOpen, setOpen] = useState(false);
+  const menuId = useId();
+  const reduced = useReducedMotion();
+  const { t } = useTranslation();
   const [location] = useLocation();
   const previousOverflowRef = useRef<string | null>(null);
 
@@ -42,7 +47,7 @@ export function Menu({ profile }: { profile?: Profile | null }) {
         arrow={false}
         trigger={
           <div>
-            <button onClick={() => setOpen(true)} className="w-10 h-10 rounded-full flex flex-row items-center justify-center text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">
+            <button type="button" onClick={() => setOpen(current => !current)} aria-label={t('journal.menu', '导航菜单')} aria-expanded={isOpen} aria-controls={isOpen ? menuId : undefined} className="w-10 h-10 rounded-full flex flex-row items-center justify-center text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100">
               <i className="ri-menu-line ri-lg" />
             </button>
           </div>
@@ -50,19 +55,20 @@ export function Menu({ profile }: { profile?: Profile | null }) {
         position="bottom right"
         open={isOpen}
         nested
+        onOpen={() => setOpen(true)}
         onClose={onClose}
         closeOnDocumentClick
         closeOnEscape
         overlayStyle={{ background: "rgba(0,0,0,0.3)" }}
       >
-        <div className={`mt-4 flex w-[50vw] flex-col rounded-2xl border border-black/10 bg-white p-2 shadow-lg shadow-black/5 dark:border-white/10 dark:bg-dark dark:shadow-black/20`}>
+        <motion.nav id={menuId} aria-label={t('journal.menu', '导航菜单')} initial={reduced ? false : { opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .18 }} className="mt-4 flex w-[min(80vw,19rem)] flex-col rounded-2xl border border-black/10 bg-white/95 p-3 shadow-lg backdrop-blur-sm dark:border-white/10 dark:bg-slate-900/95">
           <div className="flex flex-row justify-end space-x-2">
             <SearchButton onClose={onClose} />
             <LanguageSwitch />
             <UserAvatar profile={profile} />
           </div>
           <NavBar menu={true} onClick={onClose} />
-        </div>
+        </motion.nav>
       </Popup>
     </div>
   );

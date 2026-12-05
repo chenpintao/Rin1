@@ -11,7 +11,7 @@ type ThemeMode = 'light' | 'dark' | 'system';
 function Footer() {
     const { t } = useTranslation()
     const [, setLocation] = useLocation()
-    const [modeState, setModeState] = useState<ThemeMode>('system');
+    const [modeState, setModeState] = useState<ThemeMode>('dark');
     const config = useContext(ClientConfigContext);
     const footerHtml = config.get<string>('footer');
     const footerHtmlRef = useRef<HTMLDivElement | null>(null);
@@ -19,7 +19,7 @@ function Footer() {
     const loginEnabled = config.getBoolean('login.enabled');
     const [doubleClickTimes, setDoubleClickTimes] = useState(0);
     useEffect(() => {
-        const mode = localStorage.getItem('theme') as ThemeMode || 'system';
+        const mode = localStorage.getItem('theme') as ThemeMode || 'dark';
         setModeState(mode);
         setMode(mode);
     }, [])

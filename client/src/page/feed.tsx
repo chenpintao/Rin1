@@ -10,6 +10,7 @@ import { HashTag } from "../components/hashtag";
 import { ImageWithFallback } from "../components/image-with-fallback";
 import { Waiting } from "../components/loading";
 import { Markdown } from "../components/markdown";
+import { ReadingControls } from "../components/reading-controls";
 import { client } from "../app/runtime";
 import { ClientConfigContext } from "../state/config";
 import { ProfileContext } from "../state/profile";
@@ -288,6 +289,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
 
   return (
     <Waiting for={feed || error || protectedFeed}>
+      {feed && <ReadingControls />}
       {(feed || protectedFeed) && (
         <Helmet>
           <title>{`${(feed ?? protectedFeed)?.title ?? "Unnamed"} - ${siteConfig.name}`}</title>
@@ -326,7 +328,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
       <div ref={layoutRef} className="w-full flex flex-row justify-center ani-show">
         {error && (
           <>
-            <div className="flex flex-col wauto rounded-2xl bg-w m-2 p-6 items-center justify-center space-y-2">
+            <div className="flex flex-col wauto rounded-[10px] bg-w m-2 p-6 items-center justify-center space-y-2">
               <h1 className="text-xl font-bold t-primary">{error}</h1>
               {error === "Not found" && id === "about" && (
                 <Tips value={t("about.notfound")} />
@@ -341,7 +343,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
         {protectedFeed && !feed && !error && (
           <main className="wauto">
             <article
-              className="rounded-2xl bg-w m-2 px-6 py-8 flex flex-col items-center text-center"
+              className="rounded-[10px] bg-w m-2 px-6 py-8 flex flex-col items-center text-center"
               aria-label={protectedFeed.title ?? "Unnamed"}
             >
               <i className="ri-lock-2-line text-5xl t-secondary mb-4" aria-hidden="true" />
@@ -422,7 +424,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
               style={contentWidthPct != null ? { width: `${contentWidthPct}%` } : undefined}
             >
               <article
-                className="rounded-2xl bg-w m-2 px-6 py-4"
+                className="rounded-[10px] bg-w m-2 px-6 py-4"
                 aria-label={feed.title ?? "Unnamed"}
               >
                 <div className="flex justify-between">
@@ -519,7 +521,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
                     ) : null}
                   </div>
                 )}
-                <Markdown content={feed.content} />
+                <div className="mx-auto w-full max-w-[780px] [&_blockquote]:border-l-cyan-500 [&_blockquote]:bg-cyan-500/5 [&_blockquote]:px-4 [&_blockquote]:py-2"><Markdown content={feed.content} /></div>
                 <div className="mt-6 flex flex-col gap-2">
                   {hashtags.length > 0 && (
                     <div className="flex flex-row flex-wrap gap-x-2">
@@ -542,7 +544,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
                   </div>
                 </div>
               </article>
-              <AdjacentSection id={id} setError={setError} />
+              {feed && <AdjacentSection id={String(feed.id)} setError={setError} />}
               {feed && <Comments id={`${feed.id}`} />}
               <div className="h-16" />
               {resizeHandles}
@@ -665,7 +667,7 @@ function CommentInput({
     }
   }
   return (
-    <div className="w-full rounded-2xl bg-w t-primary p-6 items-end flex flex-col">
+    <div className="w-full rounded-[10px] bg-w t-primary p-6 items-end flex flex-col">
       <div className="flex flex-col w-full items-start mb-4">
         <label htmlFor="comment">{t("comment.title")}</label>
       </div>
@@ -780,7 +782,7 @@ function Comments({ id }: { id: string }) {
           <CommentInput id={id} onRefresh={loadComments} />
           {error && (
             <>
-              <div className="flex flex-col wauto rounded-2xl bg-w t-primary m-2 p-6 items-center justify-center">
+              <div className="flex flex-col wauto rounded-[10px] bg-w t-primary m-2 p-6 items-center justify-center">
                 <h1 className="text-xl font-bold t-primary">{error}</h1>
                 <button
                   className="mt-2 bg-theme text-white px-4 py-2 rounded-full"

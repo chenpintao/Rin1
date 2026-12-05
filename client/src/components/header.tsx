@@ -60,7 +60,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
   }, [headerBehavior, headerLayout]);
 
   const useTopHeader = layoutDefinition.kind === "top";
-  const headerPaddingClassName = headerLayout === "compact" ? "mx-0 mt-0" : "mx-4 mt-4";
+  const headerPaddingClassName = headerLayout === "compact" ? "mx-0 mt-0" : `mx-4 transition-[margin] duration-200 motion-reduce:transition-none ${isAtTop ? 'mt-4' : 'mt-1'}`;
   const containerClassName =
     !useTopHeader || headerBehavior === "static"
       ? "relative z-40"
@@ -75,7 +75,7 @@ export function Header({ children }: { children?: React.ReactNode }) {
         <div className="pointer-events-none fixed inset-x-0 top-0 -z-10 h-64 bg-gradient-to-b from-theme/15 to-white/0 dark:from-theme/20 dark:to-transparent" />
       ) : null}
       <div ref={headerRef} className={containerClassName}>
-        <div className="w-screen">
+        <div className={`w-full transition-colors motion-reduce:transition-none ${!isAtTop && headerLayout === 'classic' ? 'border-b border-slate-400/20 bg-white/85 backdrop-blur-md dark:bg-slate-950/85' : ''}`}>
           {headerLayout === "compact" ? (
             <div className="w-full">
               {layoutDefinition.renderMobile({ children, profile, siteConfig, behavior: headerBehavior, isAtTop })}

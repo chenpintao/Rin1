@@ -1,4 +1,5 @@
 {
+  "journal": { "home": "Home", "archive": "Archive", "read": "Browse articles", "latest": "Recent articles", "search": "Search articles", "category": "Category", "categories": "All categories", "loading": "Loading articles…", "error": "Could not load articles.", "retry": "Try again", "empty": "No matching articles.", "more": "Load more", "top": "Back to top" },
   "about": {
     "notfound": "Set the article alias to `about` to create an about page",
     "title": "About"

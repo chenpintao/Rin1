@@ -17,6 +17,8 @@ if (typeof document === "undefined") {
   Object.assign(globalThis, {
     document: window.document,
     HTMLElement: window.HTMLElement,
+    SVGElement: window.SVGElement,
+    Element: window.Element,
     HTMLImageElement: window.HTMLImageElement,
     navigator: window.navigator,
     window,

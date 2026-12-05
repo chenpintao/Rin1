@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { useContext } from "react";
 import type { DefaultParams, PathPattern } from "wouter";
-import { Route, Switch } from "wouter";
+import { Route, Switch, useSearch } from "wouter";
+import { Journal } from "../page/journal";
 import { AdminLayout } from "../components/admin-layout";
 import Footer from "../components/footer";
 import { Header } from "../components/header";
@@ -33,12 +34,20 @@ import { useTranslation } from "react-i18next";
 
 export function AppRoutes() {
   const { t } = useTranslation();
+  const query = new URLSearchParams(useSearch());
 
   return (
     <Switch>
       <AppRoute path="/">
-        <FeedsPage />
+        {query.has('type') || query.has('page') ? <FeedsPage /> : <Journal view="home" />}
       </AppRoute>
+      <AppRoute path="/blog"><Journal view="blog" /></AppRoute>
+      <TocRoute path="/blog/:slug">
+        {(params, toc, clean) => <FeedPage id={params.slug || ""} TOC={toc} clean={clean} />}
+      </TocRoute>
+      <AppRoute path="/archive"><Journal view="archive" /></AppRoute>
+      <AppRoute path="/tags"><Journal view="tags" /></AppRoute>
+      <AppRoute path="/about"><Journal view="about" /></AppRoute>
 
       <AppRoute path="/timeline">
         <TimelinePage />

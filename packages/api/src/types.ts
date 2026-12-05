@@ -46,6 +46,7 @@ export interface FeedListResponse {
   size: number;
   data: Array<{
     id: number;
+    alias?: string | null;
     title: string | null;
     summary: string;
     hashtags: Array<{ id: number; name: string }>;
@@ -66,6 +67,7 @@ export interface FeedListResponse {
 
 export interface TimelineItem {
   id: number;
+  alias?: string | null;
   title: string | null;
   createdAt: string;
 }
@@ -97,6 +99,7 @@ export interface UpdateFeedRequest {
 
 export interface AdjacentFeed {
   id: number;
+  alias?: string | null;
   title: string | null;
   summary: string;
   hashtags: Array<{ id: number; name: string }>;

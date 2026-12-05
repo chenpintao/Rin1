@@ -205,6 +205,12 @@ export function Settings() {
               setConfigValue("client", "site.description", value);
             }}
           />
+          {contactFields.map(([kind,label,example]) => {
+            const key = `site.contact.${kind}`;
+            return <ItemInput key={key} title={label} description={example} configKeyTitle={label}
+              value={String(clientConfig.get(key) ?? '')} placeholder={example}
+              onChange={value => setConfigValue('client',key,value)} />;
+          })}
           <ItemImageInput
             title={t("settings.site.avatar.title")}
             description={t("settings.site.avatar.desc")}
@@ -707,3 +713,4 @@ export function Settings() {
     </div>
   );
 }
+import { contactFields } from '../utils/journal-contact';

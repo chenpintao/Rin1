@@ -15,11 +15,10 @@ export function NavBar({
 
   return (
     <>
-      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("article.title")} selected={location === "/" || location.startsWith("/feed")} href="/" />
-      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("timeline")} selected={location === "/timeline"} href="/timeline" />
-      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("moments.title")} selected={location === "/moments"} href="/moments" />
-      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("hashtags")} selected={location === "/hashtags"} href="/hashtags" />
-      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("friends.title")} selected={location === "/friends"} href="/friends" />
+      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("journal.home", "首页")} selected={location === "/"} href="/" />
+      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("article.title")} selected={/^\/(blog|feed)(\/|$)/.test(location)} href="/blog" />
+      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("journal.archive", "归档")} selected={location === "/archive"} href="/archive" />
+      <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("hashtags")} selected={location === "/tags"} href="/tags" />
       <NavItem menu={menu} onClick={onClick} itemClassName={itemClassName} title={t("about.title")} selected={location === "/about"} href="/about" />
     </>
   );
@@ -45,8 +44,9 @@ function NavItem({
   return when ? (
     <Link
       href={href}
+      aria-current={selected ? 'page' : undefined}
       className={`${menu ? "" : "hidden"} md:block cursor-pointer hover:text-theme duration-300 px-2 py-4 md:p-4 text-sm ${
-        selected ? "text-theme" : "dark:text-white"
+        selected ? "rounded-full bg-theme/10 font-semibold text-theme" : "dark:text-white"
       } ${itemClassName}`}
       state={{ animate: true }}
       onClick={onClick}

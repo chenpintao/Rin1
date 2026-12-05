@@ -2,6 +2,7 @@ import type { AdjacentFeed, AdjacentFeedResponse } from "@rin/api";
 import {useEffect, useState} from "react";
 import { client } from "../app/runtime";
 import {timeago} from "../utils/timeago.ts";
+import { getPostHref } from '../utils/post-meta';
 import {Link} from "wouter";
 import {useTranslation} from "react-i18next";
 
@@ -42,8 +43,8 @@ export function AdjacentCard({data, type}: { data: AdjacentFeed | null | undefin
         </div>);
     }
     return (
-        <Link href={`/feed/${data.id}`} target="_blank"
-              className={`w-full p-6 duration-300 bg-button ${radius}`}>
+        <Link href={getPostHref(data)}
+              className={`w-full border border-transparent p-6 duration-300 hover:border-cyan-500/50 bg-button ${radius}`}>
             <p className={`t-secondary w-full ${direction}`}>
                 {type === "previous" ? "Previous" : "Next"}
             </p>
