@@ -305,6 +305,15 @@
   "save": "保存",
   "saving": "保存中",
   "settings": {
+    "journal": {
+      "page_size_invalid": "每頁文章數必須為正整數。",
+      "background": { "title": "Journal 背景", "desc": "背景圖片網址，留空使用預設背景。", "label": "圖片網址" },
+      "sidebar": { "title": "顯示側欄", "desc": "在公開頁面顯示作者與索引側欄。" },
+      "hero_terminal": { "title": "顯示首頁終端", "desc": "在首頁顯示終端資訊卡片。" },
+      "reading_progress": { "title": "顯示閱讀進度", "desc": "在文章頁頂部顯示閱讀進度。" },
+      "back_to_top": { "title": "顯示返回頂部", "desc": "閱讀文章時顯示返回頂部按鈕。" },
+      "toc": { "title": "顯示文章目錄", "desc": "在文章頁顯示目錄。" }
+    },
     "cache": {
       "enabled": {
         "title": "啟用緩存",

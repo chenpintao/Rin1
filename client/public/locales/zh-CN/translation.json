@@ -305,6 +305,15 @@
   "save": "保存",
   "saving": "保存中",
   "settings": {
+    "journal": {
+      "page_size_invalid": "每页文章数必须为正整数。",
+      "background": { "title": "Journal 背景", "desc": "背景图片地址，留空使用默认背景。", "label": "图片地址" },
+      "sidebar": { "title": "显示侧栏", "desc": "在公共页面显示作者与索引侧栏。" },
+      "hero_terminal": { "title": "显示首页终端", "desc": "在首页显示终端信息卡片。" },
+      "reading_progress": { "title": "显示阅读进度", "desc": "在文章页顶部显示阅读进度。" },
+      "back_to_top": { "title": "显示返回顶部", "desc": "在阅读文章时显示返回顶部按钮。" },
+      "toc": { "title": "显示文章目录", "desc": "在文章页显示目录。" }
+    },
     "cache": {
       "enabled": {
         "title": "启用缓存",

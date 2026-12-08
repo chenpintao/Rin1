@@ -18,6 +18,12 @@ export const CLIENT_CONFIG_DEFAULTS = new Map(
     "site.description": "A lightweight personal blogging system",
     "site.avatar": "",
     "site.page_size": 5,
+    "journal.background": "/journal-background.svg",
+    "journal.sidebar": true,
+    "journal.reading_progress": true,
+    "journal.back_to_top": true,
+    "journal.toc": true,
+    "journal.hero_terminal": true,
   }),
 );
 

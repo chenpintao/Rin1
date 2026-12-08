@@ -89,24 +89,24 @@ const useTableOfContents = (selector: string) => {
     const TOC = useCallback(() => {
         const { tableOfContents, activeIndex, t } = tocStateRef.current
 
-        return <div className='rounded-2xl bg-w py-4 px-4 t-primary'>
-            <h2 className="text-lg font-bold">{t("index.title")}</h2>
-            <ul className="max-h-[calc(100vh-10.25rem)] overflow-auto" style={{ scrollbarWidth: "none" }}>
-                {tableOfContents.length === 0 && <li>{t("index.empty.title")}</li>}
+        return <div className='jr-toc-inner'>
+            <small>CONTENTS</small>
+            <h2 className="jr-toc-title">{t("index.title")}</h2>
+            <ul>
+                {tableOfContents.length === 0 && <li className="jr-toc-link">{t("index.empty.title")}</li>}
                 {tableOfContents.map((item) => (
                     <li
                         key={`toc$${item.index}`}
-                        className={`cursor-pointer hover:opacity-50 ${activeIndex === item.index ? "text-theme" : ""}`}
+                        className={`jr-toc-link ${activeIndex === item.index ? "is-active-link" : ""}`}
                         style={{ marginLeft: item.marginLeft }}
-                        onClick={() => {
+                    >
+                        <button type="button" onClick={() => {
                             const top = item.element.getBoundingClientRect().top + window.scrollY - getHeaderScrollOffset()
                             window.scrollTo({
                                 top: Math.max(top, 0),
                                 behavior: 'smooth'
                             })
-                        }}
-                    >
-                        {item.text}
+                        }}>{item.text}</button>
                     </li>
                 ))}
             </ul>

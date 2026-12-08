@@ -305,6 +305,15 @@
   "save": "Save",
   "saving": "Saving",
   "settings": {
+    "journal": {
+      "page_size_invalid": "Articles per page must be a positive whole number.",
+      "background": { "title": "Journal background", "desc": "Background image URL. Leave empty to use the default.", "label": "Image URL" },
+      "sidebar": { "title": "Show sidebar", "desc": "Show the author and index sidebar on public pages." },
+      "hero_terminal": { "title": "Show homepage terminal", "desc": "Show the terminal card on the homepage." },
+      "reading_progress": { "title": "Show reading progress", "desc": "Show reading progress at the top of articles." },
+      "back_to_top": { "title": "Show back to top", "desc": "Show the back-to-top button while reading." },
+      "toc": { "title": "Show article table of contents", "desc": "Show the table of contents on articles." }
+    },
     "cache": {
       "enabled": {
         "title": "Enable cache",

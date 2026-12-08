@@ -42,11 +42,13 @@ export function mergeSessionConfig(updates: Record<string, unknown>) {
 
 export async function loadSettingsConfigState() {
   const response = await client.config.getAll();
+  if (response.error) throw new Error(String(response.error.value));
   return normalizeSettingsState(response.data);
 }
 
 export async function saveSettingsConfigState(draft: SettingsDraft) {
   const response = await client.config.updateAll(draft);
+  if (response.error) throw new Error(String(response.error.value));
   return normalizeSettingsState(response.data);
 }
 

@@ -13,9 +13,6 @@ import {
   normalizeHeaderBehavior,
   normalizeHeaderLayout,
 } from "../components/site-header/layout-options";
-import { FEED_CARD_VARIANTS, normalizeFeedCardVariant } from "../components/feed-card-options";
-import { FeedCardPreview } from "../components/feed-card-preview";
-import { FEED_LAYOUT_OPTIONS, normalizeFeedLayout } from "../components/feed-layout-options";
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { applyThemeColor, normalizeThemeColor } from "../utils/theme-color";
 import { AISummarySettings } from "./settings-ai";
@@ -34,6 +31,7 @@ import {
 } from "./settings-helpers";
 
 import "../utils/thumb.css";
+import "./journal.css";
 
 const WEBHOOK_METHOD_OPTIONS = ["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"].map((value) => ({
   label: value,
@@ -97,8 +95,6 @@ export function Settings() {
   const aiValue = useMemo(() => buildAIConfigDraftValue(draft, hasStoredAiApiKey), [draft, hasStoredAiApiKey]);
   const hasUnsavedChanges = !areSettingsDraftsEqual(draft, initialDraft);
   const themeColorValue = normalizeThemeColor(String(clientConfig.get("theme.color") ?? "#fc466b"));
-  const feedLayoutValue = normalizeFeedLayout(String(clientConfig.get("feed.layout") ?? "list"));
-  const feedCardVariantValue = normalizeFeedCardVariant(String(clientConfig.get("feed.card_variant") ?? "default"));
   const previewSiteName = String(clientConfig.get("site.name") ?? clientConfig.default("site.name") ?? "Rin");
   const previewSiteAvatar = String(clientConfig.get("site.avatar") ?? clientConfig.default("site.avatar") ?? "");
 
@@ -112,6 +108,11 @@ export function Settings() {
   }
 
   async function handleSave() {
+    const pageSize = String(clientConfig.get("site.page_size") ?? "").trim();
+    if (!/^[1-9]\d*$/.test(pageSize) || !Number.isSafeInteger(Number(pageSize))) {
+      showAlert(t("settings.journal.page_size_invalid", { defaultValue: "Articles per page must be a positive whole number." }));
+      return;
+    }
     setSaving(true);
     try {
       const state = await saveSettingsConfigState(draft);
@@ -181,7 +182,7 @@ export function Settings() {
       <Helmet>
         <title>{`${t("settings.title")} - ${siteConfig.name}`}</title>
       </Helmet>
-      <main className="w-full rounded-2xl bg-w" aria-label={t("main_content")}>
+      <main className="jr jr-settings" aria-label={t("main_content")}>
         <div className="flex flex-col items-start space-y-2">
           {(loading || saving) && <ReactLoading width="1em" height="1em" type="spin" color="#FC466B" />}
           <ItemTitle title={t("settings.site.title")} />
@@ -234,6 +235,27 @@ export function Settings() {
           />
 
           <ItemTitle title={t("settings.personalization.title")} />
+          <ItemInput
+            title={t("settings.journal.background.title", { defaultValue: "Journal background" })}
+            description={t("settings.journal.background.desc", { defaultValue: "Background image URL. Leave empty to use the default." })}
+            configKeyTitle={t("settings.journal.background.label", { defaultValue: "Image URL" })}
+            value={String(clientConfig.get("journal.background") ?? "")}
+            placeholder="/journal-background.svg"
+            onChange={(value) => setConfigValue("client", "journal.background", value)}
+          />
+          {([
+            ["journal.sidebar", "sidebar", "Show Journal sidebar"],
+            ["journal.hero_terminal", "hero_terminal", "Show homepage terminal"],
+            ["journal.reading_progress", "reading_progress", "Show reading progress"],
+            ["journal.back_to_top", "back_to_top", "Show back to top"],
+            ["journal.toc", "toc", "Show article table of contents"],
+          ] as const).map(([key, name, fallback]) => (
+            <ItemSwitch key={key}
+              title={t(`settings.journal.${name}.title`, { defaultValue: fallback })}
+              description={t(`settings.journal.${name}.desc`, { defaultValue: "Toggle this feature on public pages." })}
+              checked={clientConfig.getBoolean(key)}
+              onChange={(checked) => setConfigValue("client", key, checked)} />
+          ))}
           <div className="w-full">
             <SettingsCard>
               <SettingsCardRow
@@ -280,72 +302,6 @@ export function Settings() {
                   ))}
                 </div>
               </SettingsCardBody>
-              <div className="mt-4 border-t border-black/5 pt-4 dark:border-white/10">
-                <SettingsCardRow
-                  header={
-                    <SettingsCardHeader
-                      title={t("settings.feed_layout.title")}
-                      description={t("settings.feed_layout.desc")}
-                    />
-                  }
-                  action={
-                    <SearchableSelect
-                      value={feedLayoutValue}
-                      onChange={(value) => {
-                        setConfigValue("client", "feed.layout", value);
-                      }}
-                      options={FEED_LAYOUT_OPTIONS.map((value) => ({
-                        value,
-                        label: t(`settings.feed_layout.options.${value}`),
-                      }))}
-                      placeholder={t("settings.feed_layout.title")}
-                      emptyLabel={t("no_more")}
-                      searchable={false}
-                    />
-                  }
-                />
-              </div>
-              <div className="mt-4 border-t border-black/5 pt-4 dark:border-white/10">
-                <SettingsCardRow
-                  header={
-                    <SettingsCardHeader
-                      title={t("settings.feed_card.title")}
-                      description={t("settings.feed_card.desc")}
-                    />
-                  }
-                  action={
-                    <SearchableSelect
-                      value={feedCardVariantValue}
-                      onChange={(value) => {
-                        setConfigValue("client", "feed.card_variant", value);
-                      }}
-                      options={FEED_CARD_VARIANTS.map((value) => ({
-                        value,
-                        label: t(`settings.feed_card.options.${value}`),
-                      }))}
-                      placeholder={t("settings.feed_card.title")}
-                      emptyLabel={t("no_more")}
-                      searchable={false}
-                    />
-                  }
-                />
-                <SettingsCardBody>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {FEED_CARD_VARIANTS.map((value) => (
-                      <FeedCardPreview
-                        key={value}
-                        variant={value}
-                        selected={feedCardVariantValue === value}
-                        title={t(`settings.feed_card.options.${value}`)}
-                        description={t(`settings.feed_card.preview.${value}`)}
-                        onClick={() => {
-                          setConfigValue("client", "feed.card_variant", value);
-                        }}
-                      />
-                    ))}
-                  </div>
-                </SettingsCardBody>
-              </div>
               <div className="mt-4 border-t border-black/5 pt-4 dark:border-white/10">
                 <SettingsCardRow
                   header={

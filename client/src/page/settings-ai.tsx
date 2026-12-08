@@ -108,7 +108,8 @@ export function AISummarySettings({
           header={<SettingsCardHeader title={t("settings.ai_summary.enable.title")} description={t("settings.ai_summary.enable.desc")} />}
           action={
             <Switch.Root
-              className="SwitchRoot"
+              aria-label={t("settings.ai_summary.enable.title")}
+              className={`jr-switch ${value.enabled ? "is-on" : ""}`}
               checked={value.enabled}
               onCheckedChange={(checked) => {
                 onChange({ enabled: checked });

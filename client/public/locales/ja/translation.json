@@ -296,6 +296,15 @@
   "save": "保存",
   "saving": "保存中",
   "settings": {
+    "journal": {
+      "page_size_invalid": "1ページの記事数は正の整数にしてください。",
+      "background": { "title": "Journal の背景", "desc": "背景画像の URL。空欄の場合は標準の背景を使用します。", "label": "画像 URL" },
+      "sidebar": { "title": "サイドバーを表示", "desc": "公開ページにサイドバーを表示します。" },
+      "hero_terminal": { "title": "ホームのターミナルを表示", "desc": "ホームにターミナルカードを表示します。" },
+      "reading_progress": { "title": "読書の進捗を表示", "desc": "記事の上部に読書の進捗を表示します。" },
+      "back_to_top": { "title": "トップへ戻るを表示", "desc": "記事にトップへ戻るボタンを表示します。" },
+      "toc": { "title": "記事の目次を表示", "desc": "記事に目次を表示します。" }
+    },
     "cache": {
       "enabled": {
         "title": "キャッシュを有効化",

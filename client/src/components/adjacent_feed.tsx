@@ -1,18 +1,18 @@
 import type { AdjacentFeed, AdjacentFeedResponse } from "@rin/api";
-import {useEffect, useState} from "react";
+import { useEffect, useState } from "react";
 import { client } from "../app/runtime";
-import {timeago} from "../utils/timeago.ts";
-import { getPostHref } from '../utils/post-meta';
-import {Link} from "wouter";
-import {useTranslation} from "react-i18next";
+import { timeago } from "../utils/timeago.ts";
+import { getPostHref } from "../utils/post-meta";
+import { Link } from "wouter";
+import { useTranslation } from "react-i18next";
 
-export function AdjacentSection({id, setError}: { id: string, setError: (error: string) => void }) {
+export function AdjacentSection({ id, setError }: { id: string, setError: (error: string) => void }) {
     const [adjacentFeeds, setAdjacentFeeds] = useState<AdjacentFeedResponse>();
 
     useEffect(() => {
         client.feed
             .adjacent(id)
-            .then(({data, error}) => {
+            .then(({ data, error }) => {
                 if (error) {
                     setError(error.value as string);
                 } else if (data && typeof data !== "string") {
@@ -21,45 +21,41 @@ export function AdjacentSection({id, setError}: { id: string, setError: (error: 
             });
     }, [id, setError]);
     return (
-        <div className="rounded-2xl bg-w m-2 grid grid-cols-1 sm:grid-cols-2">
-            <AdjacentCard data={adjacentFeeds?.previousFeed} type="previous"/>
-            <AdjacentCard data={adjacentFeeds?.nextFeed} type="next"/>
+        <div className="jr-adjacent">
+            <AdjacentCard data={adjacentFeeds?.previousFeed} type="previous" />
+            <AdjacentCard data={adjacentFeeds?.nextFeed} type="next" />
         </div>
     )
 }
 
-export function AdjacentCard({data, type}: { data: AdjacentFeed | null | undefined, type: "previous" | "next" }) {
-    const direction = type === "previous" ? "text-start" : "text-end"
-    const radius = type === "previous" ? "rounded-t-2xl sm:rounded-none sm:rounded-l-2xl" : "rounded-b-2xl sm:rounded-none sm:rounded-r-2xl"
-    const {t} = useTranslation()
+export function AdjacentCard({ data, type }: { data: AdjacentFeed | null | undefined, type: "previous" | "next" }) {
+    const { t } = useTranslation()
+    const isPrevious = type === "previous"
+    const label = isPrevious ? "PREVIOUS" : "NEXT"
     if (!data) {
-        return (<div className="w-full p-6 duration-300">
-            <p className={`t-secondary w-full ${direction}`}>
-                {type === "previous" ? "Previous" : "Next"}
-            </p>
-            <h1 className={`text-xl text-gray-700 dark:text-white text-pretty truncate ${direction}`}>
-                {t('no_more')}
-            </h1>
-        </div>);
+        return (
+            <div className={`jr-card jr-adjacent-card ${isPrevious ? "is-previous" : "is-next"}`}>
+                <small>{label}</small>
+                <h3>{t('no_more')}</h3>
+            </div>
+        );
     }
     return (
-        <Link href={getPostHref(data)}
-              className={`w-full border border-transparent p-6 duration-300 hover:border-cyan-500/50 bg-button ${radius}`}>
-            <p className={`t-secondary w-full ${direction}`}>
-                {type === "previous" ? "Previous" : "Next"}
-            </p>
-            <h1 className={`text-xl font-bold text-gray-700 dark:text-white text-pretty truncate ${direction}`}>
-                {data.title}
-            </h1>
-            <p className={`space-x-2 ${direction}`}>
-                <span className="text-gray-400 text-sm" title={new Date(data.createdAt).toLocaleString()}>
-                    {data.createdAt === data.updatedAt ? timeago(data.createdAt) : t('feed_card.published$time', {time: timeago(data.createdAt)})}
-                </span>
-                {data.createdAt !== data.updatedAt &&
-                    <span className="text-gray-400 text-sm" title={new Date(data.updatedAt).toLocaleString()}>
-                        {t('feed_card.updated$time', {time: timeago(data.updatedAt)})}
+        <Link
+            href={getPostHref(data)}
+            className={`jr-card jr-adjacent-card ${isPrevious ? "is-previous" : "is-next"}`}
+        >
+            <small>{label}</small>
+            <h3>{data.title}</h3>
+            <p className="jr-adjacent-meta">
+                <time dateTime={data.createdAt} title={new Date(data.createdAt).toLocaleString()}>
+                    {timeago(data.createdAt)}
+                </time>
+                {data.createdAt !== data.updatedAt && (
+                    <span title={new Date(data.updatedAt).toLocaleString()}>
+                        {t('feed_card.updated$time', { time: timeago(data.updatedAt) })}
                     </span>
-                }
+                )}
             </p>
         </Link>
     )

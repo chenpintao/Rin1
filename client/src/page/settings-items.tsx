@@ -15,7 +15,7 @@ import {
 } from "@rin/ui";
 
 export function ItemTitle({ title }: { title: string }) {
-  return <SettingsSectionTitle title={title} />;
+  return <div className="jr-settings-heading"><SettingsSectionTitle title={title} /></div>;
 }
 
 export function ItemSwitch({
@@ -35,7 +35,7 @@ export function ItemSwitch({
         <SettingsCardRow
           header={<SettingsCardHeader title={title} description={description} />}
           action={
-            <Switch.Root className="SwitchRoot" checked={checked} onCheckedChange={onChange}>
+              <Switch.Root aria-label={title} className={`jr-switch ${checked ? "is-on" : ""}`} checked={checked} onCheckedChange={onChange}>
               <Switch.Thumb className="SwitchThumb" />
             </Switch.Root>
           }
@@ -97,7 +97,8 @@ export function ItemInput({
               onChange={(event) => {
                 onChange(event.target.value);
               }}
-              className="min-h-36 w-full rounded-xl border border-black/10 bg-w px-4 py-3 text-sm t-primary outline-none transition-colors placeholder:text-neutral-400 focus:border-black/20 focus:ring-2 focus:ring-theme/10 dark:border-white/10 dark:placeholder:text-neutral-500 dark:focus:border-white/20"
+              aria-label={configKeyTitle}
+              className="jr-field min-h-36 w-full"
             />
           </SettingsCardBody>
         ) : null}

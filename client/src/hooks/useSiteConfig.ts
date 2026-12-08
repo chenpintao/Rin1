@@ -1,4 +1,4 @@
-import { useContext } from "react";
+import { useContext, type CSSProperties } from "react";
 import { ClientConfigContext } from "../state/config";
 import { normalizeFeedCardVariant } from "../components/feed-card-options";
 import { normalizeFeedLayout } from "../components/feed-layout-options";
@@ -14,7 +14,15 @@ export const SITE_CONFIG_KEYS = {
     feedCardVariant: "feed.card_variant",
     headerLayout: "header.layout",
     themeColor: "theme.color",
+    journalBackground: "journal.background",
+    journalSidebar: "journal.sidebar",
+    journalReadingProgress: "journal.reading_progress",
+    journalBackToTop: "journal.back_to_top",
+    journalToc: "journal.toc",
+    journalHeroTerminal: "journal.hero_terminal",
 } as const;
+
+const DEFAULT_JOURNAL_BACKGROUND = "/journal-background.svg";
 
 // Hook to get site configuration
 export function useSiteConfig() {
@@ -26,17 +34,24 @@ export function useSiteConfig() {
             : typeof pageSizeValue === "string"
                 ? parseInt(pageSizeValue, 10)
                 : NaN;
+    const journalBackground = config.get<string>(SITE_CONFIG_KEYS.journalBackground);
 
     return {
         name: config.get<string>(SITE_CONFIG_KEYS.name) || "Rin",
         description: config.get<string>(SITE_CONFIG_KEYS.description) || "",
         avatar: config.get<string>(SITE_CONFIG_KEYS.avatar) || "",
-        pageSize: Number.isFinite(parsedPageSize) ? parsedPageSize : 5,
+        pageSize: Number.isFinite(parsedPageSize) && parsedPageSize > 0 ? parsedPageSize : 5,
         headerBehavior: config.get<string>(SITE_CONFIG_KEYS.headerBehavior) || "fixed",
         feedLayout: normalizeFeedLayout(config.get<string>(SITE_CONFIG_KEYS.feedLayout) || "list"),
         feedCardVariant: normalizeFeedCardVariant(config.get<string>(SITE_CONFIG_KEYS.feedCardVariant) || "default"),
         headerLayout: config.get<string>(SITE_CONFIG_KEYS.headerLayout) || "classic",
         themeColor: config.get<string>(SITE_CONFIG_KEYS.themeColor) || "#22d3ee",
+        journalBackground: journalBackground || DEFAULT_JOURNAL_BACKGROUND,
+        journalSidebar: config.getBoolean(SITE_CONFIG_KEYS.journalSidebar),
+        journalReadingProgress: config.getBoolean(SITE_CONFIG_KEYS.journalReadingProgress),
+        journalBackToTop: config.getBoolean(SITE_CONFIG_KEYS.journalBackToTop),
+        journalToc: config.getBoolean(SITE_CONFIG_KEYS.journalToc),
+        journalHeroTerminal: config.getBoolean(SITE_CONFIG_KEYS.journalHeroTerminal),
     };
 }
 
@@ -55,8 +70,13 @@ export function useSiteConfigValue<K extends keyof typeof SITE_CONFIG_KEYS>(
                 : typeof value === "string"
                     ? parseInt(value, 10)
                     : NaN;
-        return (Number.isFinite(parsed) ? parsed : 5) as any;
+        return (Number.isFinite(parsed) && parsed > 0 ? parsed : 5) as any;
     }
 
     return (config.get<string>(configKey) || "") as any;
+}
+
+export function journalBackgroundStyle(background: string) {
+    const url = background.replace(/"/g, "%22");
+    return { "--journal-background": `url("${url}")` } as CSSProperties;
 }

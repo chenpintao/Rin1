@@ -5,6 +5,7 @@ import { Link } from 'wouter';
 import { BlogSidebar } from './blog-sidebar';
 import { ClickSpark } from './click-spark';
 import { getPostCategory, getPostTags, getPostHref, formatPostDate } from '../../utils/post-meta';
+import { journalBackgroundStyle, useSiteConfig } from '../../hooks/useSiteConfig';
 import '../../page/journal.css';
 
 export type PublicPost = FeedListResponse['data'][number];
@@ -41,8 +42,10 @@ export function PageShell({
   admin?: boolean;
 }) {
   const sidebarPosts = posts ?? [];
+  const site = useSiteConfig();
+  const showAside = aside && site.journalSidebar;
   return <MotionConfig reducedMotion="user">
-    <main className="jr">
+    <main className="jr" style={journalBackgroundStyle(site.journalBackground)}>
       <ClickSpark />
       <motion.header className="jr-hero" initial="hidden" animate="show" variants={{ show: { transition: { staggerChildren: .08 } } }}>
         <motion.small variants={enter}>{kicker}</motion.small>
@@ -50,9 +53,9 @@ export function PageShell({
         {description && <motion.p variants={enter}>{description}</motion.p>}
         {actions && <motion.div className="jr-hero-actions" variants={enter}>{actions}</motion.div>}
       </motion.header>
-      <div className={aside ? 'jr-grid' : undefined}>
+      <div className={showAside ? 'jr-grid' : 'jr-grid jr-grid-single'}>
         <section>{children}</section>
-        {aside ? <BlogSidebar posts={sidebarPosts} admin={admin} /> : null}
+        {showAside ? <BlogSidebar posts={sidebarPosts} admin={admin} /> : null}
       </div>
     </main>
   </MotionConfig>;

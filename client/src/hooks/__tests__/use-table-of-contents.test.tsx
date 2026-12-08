@@ -125,7 +125,7 @@ describe("useTableOfContents", () => {
       ]);
     });
 
-    expect(getTocItems()[1].classList.contains("text-theme")).toBe(true);
+    expect(getTocItems()[1].classList.contains("is-active-link")).toBe(true);
     expect(container.querySelector<HTMLElement>("aside ul")!.scrollTop).toBe(96);
   });
 });
