@@ -13,6 +13,7 @@ import {
   SettingsCardRow,
   SettingsSectionTitle,
 } from "@rin/ui";
+import { readJournalLinkDrafts, type JournalLink } from "../utils/journal-links";
 
 export function ItemTitle({ title }: { title: string }) {
   return <div className="jr-settings-heading"><SettingsSectionTitle title={title} /></div>;
@@ -253,6 +254,108 @@ export function ItemImageInput({
               placeholder={placeholder || configKeyTitle}
               shape={shape}
             />
+          </SettingsCardBody>
+        ) : null}
+      </SettingsCard>
+    </div>
+  );
+}
+
+export function ItemLinks({
+  title,
+  description,
+  value,
+  onChange,
+}: {
+  title: string;
+  description: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const { t } = useTranslation();
+  const [isOpen, setIsOpen] = useState(false);
+  const links = readJournalLinkDrafts(value);
+
+  function updateLinks(next: JournalLink[]) {
+    onChange(JSON.stringify(next));
+  }
+
+  return (
+    <div className="w-full">
+      <SettingsCard>
+        <button
+          type="button"
+          className="block w-full text-left"
+          onClick={() => {
+            setIsOpen((current) => !current);
+          }}
+        >
+          <SettingsCardRow
+            header={<SettingsCardHeader title={title} description={description} />}
+            action={
+              <div className="flex items-center gap-3">
+                <span className="max-w-56 truncate text-sm text-neutral-500 dark:text-neutral-400">
+                  {links.length
+                    ? t("settings.site.links.count", { count: links.length, defaultValue: "{{count}} links" })
+                    : t("settings.site.links.empty", "No custom links yet")}
+                </span>
+                <i
+                  className={`ri-arrow-down-s-line text-lg text-neutral-400 transition-transform ${isOpen ? "rotate-180" : ""}`}
+                  aria-hidden="true"
+                />
+              </div>
+            }
+          />
+        </button>
+        {isOpen ? (
+          <SettingsCardBody>
+            <div className="jr-link-editor">
+              {links.map((link, index) => (
+                <div className="jr-link-row" key={index}>
+                  <input
+                    className="jr-field"
+                    value={link.label}
+                    placeholder={t("settings.site.links.label_placeholder", "Link name")}
+                    aria-label={t("settings.site.links.label_placeholder", "Link name")}
+                    onChange={(event) => {
+                      updateLinks(links.map((item, itemIndex) => (itemIndex === index ? { ...item, label: event.target.value } : item)));
+                    }}
+                  />
+                  <input
+                    className="jr-field"
+                    type="url"
+                    value={link.url}
+                    placeholder={t("settings.site.links.url_placeholder", "https://example.com")}
+                    aria-label={t("settings.site.links.url_placeholder", "https://example.com")}
+                    onChange={(event) => {
+                      updateLinks(links.map((item, itemIndex) => (itemIndex === index ? { ...item, url: event.target.value } : item)));
+                    }}
+                  />
+                  <button
+                    type="button"
+                    className="jr-icon-btn is-danger"
+                    aria-label={t("delete.title")}
+                    onClick={() => {
+                      updateLinks(links.filter((_, itemIndex) => itemIndex !== index));
+                    }}
+                  >
+                    <i className="ri-delete-bin-line" aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+              {links.length < 24 ? (
+                <button
+                  type="button"
+                  className="jr-btn jr-btn-ghost"
+                  onClick={() => {
+                    updateLinks([...links, { label: "", url: "" }]);
+                  }}
+                >
+                  <i className="ri-add-line" aria-hidden="true" />
+                  {t("settings.site.links.add", "Add link")}
+                </button>
+              ) : null}
+            </div>
           </SettingsCardBody>
         ) : null}
       </SettingsCard>

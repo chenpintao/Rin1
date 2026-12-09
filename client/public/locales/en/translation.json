@@ -1,8 +1,34 @@
 {
-  "journal": { "home": "Home", "archive": "Archive", "read": "Browse articles", "latest": "Recent articles", "search": "Search articles", "category": "Category", "categories": "All categories", "loading": "Loading articles…", "error": "Could not load articles.", "retry": "Try again", "empty": "No matching articles.", "more": "Load more", "top": "Back to top" },
+  "journal": {
+    "home": "Home",
+    "archive": "Archive",
+    "read": "Browse articles",
+    "latest": "Recent articles",
+    "search": "Search articles",
+    "category": "Category",
+    "categories": "All categories",
+    "loading": "Loading articles…",
+    "error": "Could not load articles.",
+    "retry": "Try again",
+    "empty": "No matching articles.",
+    "more": "Load more",
+    "top": "Back to top"
+  },
   "about": {
     "notfound": "Set the article alias to `about` to create an about page",
-    "title": "About"
+    "title": "About",
+    "hero_desc": "About me, this site, and what I am working on.",
+    "default_bio": "I write code and write about life. This is where I keep my notes, projects, and everyday thoughts.",
+    "default_status": "Open to collaboration",
+    "terminal": "Profile terminal",
+    "profile": "Profile",
+    "find_me": "Find me",
+    "custom_links": "custom links",
+    "skills": "skills",
+    "links": "Links",
+    "loading": "Loading the about article…",
+    "article_title": "About this site",
+    "article_hint": "Publish a post with the alias \"about\" and its content will appear here."
   },
   "admin": {
     "back_to_site": "Back to site",
@@ -307,12 +333,31 @@
   "settings": {
     "journal": {
       "page_size_invalid": "Articles per page must be a positive whole number.",
-      "background": { "title": "Journal background", "desc": "Background image URL. Leave empty to use the default.", "label": "Image URL" },
-      "sidebar": { "title": "Show sidebar", "desc": "Show the author and index sidebar on public pages." },
-      "hero_terminal": { "title": "Show homepage terminal", "desc": "Show the terminal card on the homepage." },
-      "reading_progress": { "title": "Show reading progress", "desc": "Show reading progress at the top of articles." },
-      "back_to_top": { "title": "Show back to top", "desc": "Show the back-to-top button while reading." },
-      "toc": { "title": "Show article table of contents", "desc": "Show the table of contents on articles." }
+      "background": {
+        "title": "Journal background",
+        "desc": "Upload an image or paste a network image URL. JPG, PNG, WebP, GIF, AVIF, and SVG are supported.",
+        "label": "Image URL"
+      },
+      "sidebar": {
+        "title": "Show sidebar",
+        "desc": "Show the author and index sidebar on public pages."
+      },
+      "hero_terminal": {
+        "title": "Show homepage terminal",
+        "desc": "Show the terminal card on the homepage."
+      },
+      "reading_progress": {
+        "title": "Show reading progress",
+        "desc": "Show reading progress at the top of articles."
+      },
+      "back_to_top": {
+        "title": "Show back to top",
+        "desc": "Show the back-to-top button while reading."
+      },
+      "toc": {
+        "title": "Show article table of contents",
+        "desc": "Show the table of contents on articles."
+      }
     },
     "cache": {
       "enabled": {
@@ -486,6 +531,15 @@
         "title": "Page Size",
         "desc": "Set the number of articles displayed per page in the list",
         "label": "Articles per page"
+      },
+      "links": {
+        "title": "Custom links",
+        "desc": "Personal links shown in the sidebar and About card. Add any https URL.",
+        "count": "{{count}} links",
+        "empty": "No custom links yet",
+        "add": "Add link",
+        "label_placeholder": "Link name",
+        "url_placeholder": "https://example.com"
       }
     },
     "header_layout": {
@@ -555,6 +609,26 @@
     "wordpress": {
       "desc": "Upload the XML file exported from WordPress",
       "title": "Import from WordPress"
+    },
+    "about": {
+      "title": "About page",
+      "bio": {
+        "title": "Short bio",
+        "desc": "Shown in the terminal card on the About page.",
+        "label": "Bio",
+        "placeholder": "A sentence about yourself"
+      },
+      "status": {
+        "title": "Current status",
+        "desc": "A short status line, such as what you are working on now.",
+        "label": "Status",
+        "placeholder": "Open to collaboration"
+      },
+      "skills": {
+        "title": "Skills",
+        "desc": "Separate skills with commas or new lines.",
+        "label": "Skills"
+      }
     }
   },
   "sitename": "Site Name",

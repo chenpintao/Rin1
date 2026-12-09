@@ -2,6 +2,7 @@ import { useContext, type CSSProperties } from "react";
 import { ClientConfigContext } from "../state/config";
 import { normalizeFeedCardVariant } from "../components/feed-card-options";
 import { normalizeFeedLayout } from "../components/feed-layout-options";
+import { parseJournalLinks, parseJournalSkills } from "../utils/journal-links";
 
 // Site configuration keys
 export const SITE_CONFIG_KEYS = {
@@ -20,6 +21,10 @@ export const SITE_CONFIG_KEYS = {
     journalBackToTop: "journal.back_to_top",
     journalToc: "journal.toc",
     journalHeroTerminal: "journal.hero_terminal",
+    links: "site.links",
+    aboutBio: "about.bio",
+    aboutStatus: "about.status",
+    aboutSkills: "about.skills",
 } as const;
 
 const DEFAULT_JOURNAL_BACKGROUND = "/journal-background.svg";
@@ -52,6 +57,10 @@ export function useSiteConfig() {
         journalBackToTop: config.getBoolean(SITE_CONFIG_KEYS.journalBackToTop),
         journalToc: config.getBoolean(SITE_CONFIG_KEYS.journalToc),
         journalHeroTerminal: config.getBoolean(SITE_CONFIG_KEYS.journalHeroTerminal),
+        links: parseJournalLinks(config.get(SITE_CONFIG_KEYS.links)),
+        aboutBio: config.get<string>(SITE_CONFIG_KEYS.aboutBio) || "",
+        aboutStatus: config.get<string>(SITE_CONFIG_KEYS.aboutStatus) || "",
+        aboutSkills: parseJournalSkills(config.get(SITE_CONFIG_KEYS.aboutSkills)),
     };
 }
 

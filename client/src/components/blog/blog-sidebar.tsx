@@ -20,10 +20,21 @@ export function BlogSidebar({posts, admin}: { posts: FeedListResponse['data']; a
   return <aside>
     <div className="jr-card"><small>AUTHOR</small>
       {site.avatar && <img className="jr-avatar" src={site.avatar} alt=""/>}
-      <h2>{site.name}</h2><p>{site.description}</p><JournalContacts />
+      <h2>{site.name}</h2><p>{site.description}</p><JournalContacts includeCustom={false} />
       <div className="jr-chips"><Link href="/about">{t('about.title')}</Link><Link href="/moments">{t('moments.title')}</Link><Link href="/friends">{t('friends.title')}</Link><a href="/rss.xml">RSS</a></div>
       {admin && <div className="jr-chips"><Link href="/?type=draft">{t('draft_bin')}</Link><Link href="/?type=unlisted">{t('unlisted')}</Link></div>}
     </div>
+    {site.links.length > 0 && <div className="jr-card"><small>LINKS</small>
+      <h3>{t('about.links', '链接')}</h3>
+      <div className="jr-sidebar-links">
+        {site.links.map((link) => (
+          <a key={link.url} href={link.url} target="_blank" rel="me noopener noreferrer">
+            <span>{link.label}</span>
+            <i className="ri-arrow-right-up-line" aria-hidden="true" />
+          </a>
+        ))}
+      </div>
+    </div>}
     {posts.length > 0 && <div className="jr-card"><small>INDEX</small>
       <h3>{t('journal.category')}</h3><div className="jr-chips">{[...categories].map(([name,count]) => <Link key={name} href={'/blog?category='+encodeURIComponent(name)}>{name} · {count}</Link>)}</div>
       <h3>{t('hashtags')}</h3><div className="jr-chips">{[...tags].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0])).slice(0,20).map(([name,count]) => <Link key={name} href={'/tags?tag='+encodeURIComponent(name)} style={{fontSize:`${.8 + Math.min(.32,Math.log2(count)*.07)}rem`}}>#{name}</Link>)}</div>

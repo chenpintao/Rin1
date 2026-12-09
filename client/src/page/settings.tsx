@@ -16,7 +16,7 @@ import {
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { applyThemeColor, normalizeThemeColor } from "../utils/theme-color";
 import { AISummarySettings } from "./settings-ai";
-import { ItemButton, ItemImageInput, ItemInput, ItemSwitch, ItemTitle, ItemWithUpload } from "./settings-items";
+import { ItemButton, ItemImageInput, ItemInput, ItemLinks, ItemSwitch, ItemTitle, ItemWithUpload } from "./settings-items";
 import {
   areSettingsDraftsEqual,
   buildAIConfigDraftValue,
@@ -212,6 +212,15 @@ export function Settings() {
               value={String(clientConfig.get(key) ?? '')} placeholder={example}
               onChange={value => setConfigValue('client',key,value)} />;
           })}
+          <ItemLinks
+            title={t("settings.site.links.title", "Custom links")}
+            description={t(
+              "settings.site.links.desc",
+              "Personal links shown in the sidebar and About card. Add any https URL.",
+            )}
+            value={String(clientConfig.get("site.links") ?? "[]")}
+            onChange={(value) => setConfigValue("client", "site.links", value)}
+          />
           <ItemImageInput
             title={t("settings.site.avatar.title")}
             description={t("settings.site.avatar.desc")}
@@ -234,14 +243,49 @@ export function Settings() {
             }}
           />
 
-          <ItemTitle title={t("settings.personalization.title")} />
+          <ItemTitle title={t("settings.about.title", "About page")} />
           <ItemInput
+            title={t("settings.about.bio.title", "Short bio")}
+            description={t("settings.about.bio.desc", "Shown in the terminal card on the About page.")}
+            configKeyTitle={t("settings.about.bio.label", "Bio")}
+            value={String(clientConfig.get("about.bio") ?? "")}
+            placeholder={t("settings.about.bio.placeholder", "A sentence about yourself")}
+            onChange={(value) => {
+              setConfigValue("client", "about.bio", value);
+            }}
+          />
+          <ItemInput
+            title={t("settings.about.status.title", "Current status")}
+            description={t("settings.about.status.desc", "A short status line, such as what you are working on now.")}
+            configKeyTitle={t("settings.about.status.label", "Status")}
+            value={String(clientConfig.get("about.status") ?? "")}
+            placeholder={t("settings.about.status.placeholder", "Open to collaboration")}
+            onChange={(value) => {
+              setConfigValue("client", "about.status", value);
+            }}
+          />
+          <ItemInput
+            title={t("settings.about.skills.title", "Skills")}
+            description={t("settings.about.skills.desc", "Separate skills with commas or new lines.")}
+            configKeyTitle={t("settings.about.skills.label", "Skills")}
+            value={String(clientConfig.get("about.skills") ?? "")}
+            placeholder="React, TypeScript, Cloudflare Workers"
+            onChange={(value) => {
+              setConfigValue("client", "about.skills", value);
+            }}
+          />
+
+          <ItemTitle title={t("settings.personalization.title")} />
+          <ItemImageInput
             title={t("settings.journal.background.title", { defaultValue: "Journal background" })}
-            description={t("settings.journal.background.desc", { defaultValue: "Background image URL. Leave empty to use the default." })}
+            description={t("settings.journal.background.desc", {
+              defaultValue: "Upload an image or paste a network image URL. JPG, PNG, WebP, GIF, AVIF, and SVG are supported.",
+            })}
             configKeyTitle={t("settings.journal.background.label", { defaultValue: "Image URL" })}
             value={String(clientConfig.get("journal.background") ?? "")}
             placeholder="/journal-background.svg"
             onChange={(value) => setConfigValue("client", "journal.background", value)}
+            onError={showAlert}
           />
           {([
             ["journal.sidebar", "sidebar", "Show Journal sidebar"],

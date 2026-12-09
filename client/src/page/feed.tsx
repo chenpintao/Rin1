@@ -354,7 +354,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
           )}
 
           {error && (
-            <main className="wauto">
+            <main className="w-full min-w-0 max-w-full">
               <article className="jr-article jr-error">
                 <small>ERROR</small>
                 <h1>{error}</h1>
@@ -367,7 +367,7 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
           )}
 
           {protectedFeed && !feed && !error && (
-            <main className="wauto">
+            <main className="w-full min-w-0 max-w-full">
               <article className="jr-article jr-locked" aria-label={protectedFeed.title ?? "Unnamed"}>
                 <i className="ri-lock-2-line jr-lock-icon" aria-hidden="true" />
                 <small>PROTECTED NOTE</small>
@@ -422,10 +422,9 @@ export function FeedPage({ id, TOC, clean }: { id: string, TOC: () => JSX.Elemen
 
           {feed && !error && (
             <>
-              {siteConfig.journalToc && <div className={contentWidthPct == null ? "xl:w-64" : "hidden lg:block min-w-0 flex-1"} />}
               <main
                 ref={mainRef}
-                className={`relative ${contentWidthPct == null ? "wauto" : "shrink-0"} transition-[width] ease-out ${resizing ? "duration-100" : "duration-300"}`}
+                className={`jr-reading-main relative ${contentWidthPct == null ? "" : "shrink-0"} transition-[width] ease-out ${resizing ? "duration-100" : "duration-300"}`}
                 style={contentWidthPct != null ? { width: `${contentWidthPct}%` } : undefined}
               >
                 <motion.article

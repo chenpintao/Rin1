@@ -3,6 +3,7 @@ import { useContext } from "react";
 import type { DefaultParams, PathPattern } from "wouter";
 import { Route, Switch, useSearch } from "wouter";
 import { Journal } from "../page/journal";
+import { AboutPage } from "../page/about";
 import { AdminLayout } from "../components/admin-layout";
 import Footer from "../components/footer";
 import { Header } from "../components/header";
@@ -48,7 +49,7 @@ export function AppRoutes() {
       </TocRoute>
       <AppRoute path="/archive"><Journal view="archive" /></AppRoute>
       <AppRoute path="/tags"><Journal view="tags" /></AppRoute>
-      <AppRoute path="/about"><Journal view="about" /></AppRoute>
+      <AppRoute path="/about"><AboutPage /></AppRoute>
 
       <AppRoute path="/timeline">
         <TimelinePage />

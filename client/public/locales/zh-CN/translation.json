@@ -1,8 +1,34 @@
 {
-  "journal": { "home": "首页", "archive": "归档", "read": "浏览文章", "latest": "最新文章", "search": "搜索文章", "category": "分类", "categories": "全部分类", "loading": "正在读取文章…", "error": "文章读取失败。", "retry": "重试", "empty": "没有匹配的文章。", "more": "加载更多", "top": "返回顶部" },
+  "journal": {
+    "home": "首页",
+    "archive": "归档",
+    "read": "浏览文章",
+    "latest": "最新文章",
+    "search": "搜索文章",
+    "category": "分类",
+    "categories": "全部分类",
+    "loading": "正在读取文章…",
+    "error": "文章读取失败。",
+    "retry": "重试",
+    "empty": "没有匹配的文章。",
+    "more": "加载更多",
+    "top": "返回顶部"
+  },
   "about": {
     "notfound": "将文章别名设置为 about 可以创建关于页面",
-    "title": "关于"
+    "title": "关于",
+    "hero_desc": "关于我、这个站点，以及正在做的事。",
+    "default_bio": "写代码，也写生活。这里记录我的思考、项目与日常。",
+    "default_status": "开放交流与合作",
+    "terminal": "个人终端",
+    "profile": "个人资料",
+    "find_me": "找到我",
+    "custom_links": "自定义链接",
+    "skills": "技能",
+    "links": "链接",
+    "loading": "正在读取关于文章…",
+    "article_title": "关于这个站点",
+    "article_hint": "在后台发布一篇文章并把别名设为 about，它的正文就会显示在这里。"
   },
   "admin": {
     "back_to_site": "返回站点",
@@ -307,12 +333,31 @@
   "settings": {
     "journal": {
       "page_size_invalid": "每页文章数必须为正整数。",
-      "background": { "title": "Journal 背景", "desc": "背景图片地址，留空使用默认背景。", "label": "图片地址" },
-      "sidebar": { "title": "显示侧栏", "desc": "在公共页面显示作者与索引侧栏。" },
-      "hero_terminal": { "title": "显示首页终端", "desc": "在首页显示终端信息卡片。" },
-      "reading_progress": { "title": "显示阅读进度", "desc": "在文章页顶部显示阅读进度。" },
-      "back_to_top": { "title": "显示返回顶部", "desc": "在阅读文章时显示返回顶部按钮。" },
-      "toc": { "title": "显示文章目录", "desc": "在文章页显示目录。" }
+      "background": {
+        "title": "Journal 背景",
+        "desc": "上传图片或粘贴网络图片地址。支持 JPG、PNG、WebP、GIF、AVIF、SVG 等格式。",
+        "label": "图片地址"
+      },
+      "sidebar": {
+        "title": "显示侧栏",
+        "desc": "在公共页面显示作者与索引侧栏。"
+      },
+      "hero_terminal": {
+        "title": "显示首页终端",
+        "desc": "在首页显示终端信息卡片。"
+      },
+      "reading_progress": {
+        "title": "显示阅读进度",
+        "desc": "在文章页顶部显示阅读进度。"
+      },
+      "back_to_top": {
+        "title": "显示返回顶部",
+        "desc": "在阅读文章时显示返回顶部按钮。"
+      },
+      "toc": {
+        "title": "显示文章目录",
+        "desc": "在文章页显示目录。"
+      }
     },
     "cache": {
       "enabled": {
@@ -486,6 +531,15 @@
         "title": "分页大小",
         "desc": "设置文章列表每页显示的数量",
         "label": "每页文章数"
+      },
+      "links": {
+        "title": "自定义链接",
+        "desc": "显示在侧边栏和关于卡片中的个人链接，支持任意 https 地址。",
+        "count": "{{count}} 个链接",
+        "empty": "尚未添加自定义链接",
+        "add": "添加链接",
+        "label_placeholder": "链接名称",
+        "url_placeholder": "https://example.com"
       }
     },
     "header_layout": {
@@ -555,6 +609,26 @@
     "wordpress": {
       "desc": "上传 WordPress 导出的 XML 文件",
       "title": "从 WordPress 导入"
+    },
+    "about": {
+      "title": "关于页",
+      "bio": {
+        "title": "简短介绍",
+        "desc": "显示在关于页的终端卡片中。",
+        "label": "介绍",
+        "placeholder": "用一句话介绍自己"
+      },
+      "status": {
+        "title": "当前状态",
+        "desc": "一句短状态，例如最近在做什么。",
+        "label": "状态",
+        "placeholder": "开放交流与合作"
+      },
+      "skills": {
+        "title": "技能",
+        "desc": "使用逗号或换行分隔技能。",
+        "label": "技能"
+      }
     }
   },
   "sitename": "站点名称",

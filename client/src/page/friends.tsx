@@ -1,301 +1,421 @@
 import i18next from "i18next";
-import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Helmet } from 'react-helmet';
+import { useCallback, useContext, useEffect, useState } from "react";
+import { Helmet } from "react-helmet";
 import { useTranslation } from "react-i18next";
-import { FlatActionButton, FlatPanel, Modal, SearchableSelect } from "@rin/ui";
+import { Modal, SearchableSelect } from "@rin/ui";
+import type { Friend as FriendData } from "@rin/api";
 import { ShowAlertType, useAlert, useConfirm } from "../components/dialog";
-import { Input } from "../components/input";
 import { ImageWithFallback } from "../components/image-with-fallback";
 import { Waiting } from "../components/loading";
 import { client } from "../app/runtime";
 import { ClientConfigContext } from "../state/config";
 import { ProfileContext } from "../state/profile";
-
 import { useSiteConfig } from "../hooks/useSiteConfig";
 import { siteName } from "../utils/constants";
 import { PageShell } from "../components/blog/page-shell";
 
+type FriendItem = FriendData;
 
-type FriendItem = {
-    name: string;
-    id: number;
-    uid: number;
-    avatar: string;
-    createdAt: Date;
-    updatedAt: Date;
-    desc: string | null;
-    url: string;
-    accepted: number;
-    health: string;
-    sort_order?: number;
-};
+const bySortOrder = (a: FriendItem, b: FriendItem) =>
+  (b.sort_order ?? 0) - (a.sort_order ?? 0) || a.name.localeCompare(b.name);
 
-async function publish({ name, avatar, desc, url, showAlert }: { name: string, avatar: string, desc: string, url: string, showAlert: ShowAlertType }) {
-    const t = i18next.t
-    const { error } = await client.friend.create({
-        avatar,
-        name,
-        desc,
-        url
-    })
-    if (error) {
-        showAlert(error.value as string)
-    } else {
-        showAlert(t('create.success'), () => {
-            window.location.reload()
-        })
-    }
+async function publish({
+  name,
+  avatar,
+  desc,
+  url,
+  showAlert,
+  onSuccess,
+}: {
+  name: string;
+  avatar: string;
+  desc: string;
+  url: string;
+  showAlert: ShowAlertType;
+  onSuccess: () => void;
+}) {
+  const t = i18next.t;
+  const { error } = await client.friend.create({ avatar, name, desc, url });
+  if (error) {
+    showAlert(error.value as string);
+    return false;
+  }
+  showAlert(t("create.success"), onSuccess);
+  return true;
 }
 
 export function FriendsPage() {
-    const { t } = useTranslation()
-    const siteConfig = useSiteConfig();
-    const config = useContext(ClientConfigContext)
-    let [apply] = useState<FriendItem>()
-    const [name, setName] = useState("")
-    const [desc, setDesc] = useState("")
-    const [avatar, setAvatar] = useState("")
-    const [url, setUrl] = useState("")
-    const profile = useContext(ProfileContext);
-    const [friendsAvailable, setFriendsAvailable] = useState<FriendItem[]>([])
-    const [waitList, setWaitList] = useState<FriendItem[]>([])
-    const [refusedList, setRefusedList] = useState<FriendItem[]>([])
-    const [friendsUnavailable, setFriendsUnavailable] = useState<FriendItem[]>([])
-    const [status, setStatus] = useState<'idle' | 'loading'>('loading')
-    const ref = useRef(false)
-    const { showAlert, AlertUI } = useAlert()
-    useEffect(() => {
-        if (ref.current) return
-        client.friend.list().then(({ data }) => {
-            if (data) {
-                const friend_list = data.friend_list || []
-                const friends_available = friend_list.filter(({ health, accepted }: any) => health.length === 0 && accepted === 1) || []
-                setFriendsAvailable(friends_available as any)
-                const friends_unavailable = friend_list.filter(({ health, accepted }: any) => health.length > 0 && accepted === 1) || []
-                setFriendsUnavailable(friends_unavailable as any)
-                const waitList = friend_list.filter(({ accepted }: any) => accepted === 0) || []
-                setWaitList(waitList as any)
-                const refuesdList = friend_list.filter(({ accepted }: any) => accepted === -1) || []
-                setRefusedList(refuesdList as any)
-            }
-            setStatus('idle')
-        })
-        ref.current = true
-    }, [])
-    function publishButton() {
-        publish({ name, desc, avatar, url, showAlert })
-    }
-    return (<>
-        <Helmet>
-            <title>{`${t('friends.title')} - ${siteConfig.name}`}</title>
-            <meta property="og:site_name" content={siteName} />
-            <meta property="og:title" content={t('friends.title')} />
-            <meta property="og:image" content={siteConfig.avatar} />
-            <meta property="og:type" content="article" />
-            <meta property="og:url" content={document.URL} />
-        </Helmet>
-        <Waiting for={friendsAvailable.length !== 0 || friendsUnavailable.length !== 0 || status === "idle"}>
-            <PageShell kicker="FIELD NOTES / FRIENDS" title={t('friends.title')} aside={false}>
-                <FriendList title={t('friends.title')} show={friendsAvailable.length > 0} friends={friendsAvailable} />
-                <FriendList title={t('friends.left')} show={friendsUnavailable.length > 0} friends={friendsUnavailable} />
-                <FriendList title={t('friends.review.waiting')} show={waitList.length > 0} friends={waitList} />
-                <FriendList title={t('friends.review.rejected')} show={refusedList.length > 0} friends={refusedList} />
-                <FriendList title={t('friends.my_apply')} show={profile?.permission !== true && apply !== undefined} friends={apply ? [apply] : []} />
-                {profile && (profile.permission || config.get("friend_apply_enable")) &&
-                    <div className="flex text-start text-2xl font-bold mt-8">
-                        <FlatPanel className="md:basis-1/2 p-6">
-                            <p>
-                                {profile.permission ? t('friends.create') : t('friends.apply')}
-                            </p>
-                            <div className="text-sm mt-4 text-neutral-500 font-normal">
-                                <Input value={name} setValue={setName} placeholder={t('sitename')} variant="flat" />
-                                <Input value={desc} setValue={setDesc} placeholder={t('description')} variant="flat" className="mt-2" />
-                                <Input value={avatar} setValue={setAvatar} placeholder={t('avatar.url')} variant="flat" className="mt-2" />
-                                <Input value={url} setValue={setUrl} placeholder={t('url')} variant="flat" className="my-2" />
-                                <div className='flex flex-row justify-center'>
-                                    <button onClick={publishButton} className='basis-1/2 rounded-full bg-theme py-4 text-white'>{t('create.title')}</button>
-                                </div>
-                            </div>
-                        </FlatPanel>
-                    </div>
-                }
-            </PageShell>
-        </Waiting>
-        <AlertUI />
-    </>)
-}
+  const { t } = useTranslation();
+  const siteConfig = useSiteConfig();
+  const config = useContext(ClientConfigContext);
+  const profile = useContext(ProfileContext);
+  const [friends, setFriends] = useState<FriendItem[]>([]);
+  const [apply, setApply] = useState<FriendItem | null>();
+  const [status, setStatus] = useState<"idle" | "loading">("loading");
+  const [refreshKey, setRefreshKey] = useState(0);
+  const [publishing, setPublishing] = useState(false);
+  const [name, setName] = useState("");
+  const [desc, setDesc] = useState("");
+  const [avatar, setAvatar] = useState("");
+  const [url, setUrl] = useState("");
+  const { showAlert, AlertUI } = useAlert();
 
-function FriendList({ title, show, friends }: { title: string, show: boolean, friends: FriendItem[] }) {
-    return (<>
-        {
-            show && <>
-                <div className="text-start py-4">
-                    <p className="text-sm mt-4 text-neutral-500 font-normal">
-                        {title}
-                    </p>
-                </div>
-                <div className="jr-friend-grid">
-                    {friends.map((friend) => (
-                        <Friend key={friend.id} friend={friend} />
-                    ))}
-                </div>
-            </>
+  const refresh = useCallback(() => setRefreshKey((key) => key + 1), []);
+
+  useEffect(() => {
+    let active = true;
+    setStatus("loading");
+    client.friend
+      .list()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error) {
+          showAlert(error.value as string);
+          return;
         }
-    </>)
+        if (data) {
+          const list = (data.friend_list || []) as FriendItem[];
+          setFriends(list);
+          setApply((data.apply_list as FriendItem | null | undefined) ?? null);
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) showAlert(error instanceof Error ? error.message : String(error));
+      })
+      .finally(() => {
+        if (active) setStatus("idle");
+      });
+    return () => {
+      active = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshKey]);
+
+  const available = friends.filter((friend) => friend.accepted === 1 && !friend.health?.length).sort(bySortOrder);
+  const unavailable = friends.filter((friend) => friend.accepted === 1 && friend.health?.length).sort(bySortOrder);
+  const waitList = friends.filter((friend) => friend.accepted === 0).sort(bySortOrder);
+  const refusedList = friends.filter((friend) => friend.accepted === -1).sort(bySortOrder);
+  const canApply = Boolean(profile && (profile.permission || config.get("friend_apply_enable")));
+
+  function publishButton() {
+    if (publishing) return;
+    if (!name.trim() || !desc.trim() || !avatar.trim() || !url.trim()) {
+      showAlert(t("friends.form.required", "Please fill in every field."));
+      return;
+    }
+    setPublishing(true);
+    publish({ name, desc, avatar, url, showAlert, onSuccess: refresh })
+      .then((success) => {
+        if (success) {
+          setName("");
+          setDesc("");
+          setAvatar("");
+          setUrl("");
+        }
+      })
+      .finally(() => setPublishing(false));
+  }
+
+  return (
+    <>
+      <Helmet>
+        <title>{`${t("friends.title")} - ${siteConfig.name}`}</title>
+        <meta property="og:site_name" content={siteName} />
+        <meta property="og:title" content={t("friends.title")} />
+        <meta property="og:image" content={siteConfig.avatar} />
+        <meta property="og:type" content="article" />
+        <meta property="og:url" content={document.URL} />
+      </Helmet>
+      <Waiting for={status === "idle"}>
+        <PageShell
+          kicker="FIELD NOTES / FRIENDS"
+          title={t("friends.title")}
+          description={t("friends.hero_desc", "Links to people I read, learn from, and build with.")}
+          aside={false}
+        >
+          <FriendList
+            title={t("friends.title")}
+            friends={available}
+            empty={t("friends.empty", "No friend links yet. Be the first one!")}
+            admin={Boolean(profile?.permission)}
+            onChanged={refresh}
+          />
+          {unavailable.length > 0 && (
+            <FriendList
+              title={t("friends.left")}
+              friends={unavailable}
+              admin={Boolean(profile?.permission)}
+              onChanged={refresh}
+              tone="muted"
+            />
+          )}
+          {waitList.length > 0 && (
+            <FriendList
+              title={t("friends.review.waiting")}
+              friends={waitList}
+              admin={Boolean(profile?.permission)}
+              onChanged={refresh}
+              tone="wait"
+            />
+          )}
+          {refusedList.length > 0 && (
+            <FriendList
+              title={t("friends.review.rejected")}
+              friends={refusedList}
+              admin={Boolean(profile?.permission)}
+              onChanged={refresh}
+              tone="muted"
+            />
+          )}
+          {apply && <FriendList title={t("friends.my_apply")} friends={[apply]} admin={false} onChanged={refresh} tone="wait" />}
+
+          {canApply && (
+            <section className="jr-card jr-friend-apply">
+              <small>{profile?.permission ? "ADMIN" : "APPLY"}</small>
+              <h2>{profile?.permission ? t("friends.create") : t("friends.apply")}</h2>
+              <div className="jr-friend-form">
+                <FormField label={t("sitename")} value={name} onChange={setName} placeholder={siteConfig.name} />
+                <FormField label={t("avatar.url")} value={avatar} onChange={setAvatar} placeholder="https://example.com/avatar.png" />
+                <FormField label={t("url")} value={url} onChange={setUrl} placeholder="https://example.com" />
+                <FormField label={t("description")} value={desc} onChange={setDesc} placeholder={t("friends.form.desc_placeholder", "A short introduction")} full />
+              </div>
+              <button type="button" className="jr-btn" onClick={publishButton} disabled={publishing}>
+                {publishing ? t("friends.form.sending", "Submitting…") : t("create.title")}
+              </button>
+            </section>
+          )}
+        </PageShell>
+      </Waiting>
+      <AlertUI />
+    </>
+  );
 }
 
-function Friend({ friend }: { friend: FriendItem }) {
-    const { t } = useTranslation()
-    const profile = useContext(ProfileContext)
-    const [avatar, setAvatar] = useState(friend.avatar)
-    const [name, setName] = useState(friend.name)
-    const [desc, setDesc] = useState(friend.desc || "")
-    const [url, setUrl] = useState(friend.url)
-    const [status, setStatus] = useState(friend.accepted)
-    const [sortOrder, setSortOrder] = useState(friend.sort_order || 0)
-    const [modalIsOpen, setIsOpen] = useState(false);
-    const { showConfirm, ConfirmUI } = useConfirm()
-    const { showAlert, AlertUI } = useAlert()
+function FriendList({
+  title,
+  friends,
+  empty,
+  admin,
+  onChanged,
+  tone,
+}: {
+  title: string;
+  friends: FriendItem[];
+  empty?: string;
+  admin: boolean;
+  onChanged: () => void;
+  tone?: "wait" | "muted";
+}) {
+  return (
+    <section className="jr-friend-section">
+      <div className="jr-friend-heading">
+        <h2>{title}</h2>
+        <span>{friends.length}</span>
+      </div>
+      {friends.length ? (
+        <div className="jr-friend-grid">
+          {friends.map((friend) => (
+            <Friend key={friend.id} friend={friend} admin={admin} onChanged={onChanged} />
+          ))}
+        </div>
+      ) : empty ? (
+        <p className="jr-note">{empty}</p>
+      ) : null}
+      {tone ? <span className={`jr-friend-section-tone is-${tone}`} aria-hidden="true" /> : null}
+    </section>
+  );
+}
 
-    const deleteFriend = useCallback(() => {
-        showConfirm(
-            t('delete.title'),
-            t('delete.confirm'),
-            () => {
-                client.friend.delete(friend.id).then(({ error }) => {
-                    if (error) {
-                        showAlert(error.value as string)
-                    } else {
-                        showAlert(t('delete.success'), () => {
-                            window.location.reload()
-                        })
-                    }
-                })
-            })
-    }, [friend.id])
+function Friend({ friend, admin, onChanged }: { friend: FriendItem; admin: boolean; onChanged: () => void }) {
+  const { t } = useTranslation();
+  const profile = useContext(ProfileContext);
+  const [avatar, setAvatar] = useState(friend.avatar);
+  const [name, setName] = useState(friend.name);
+  const [desc, setDesc] = useState(friend.desc || "");
+  const [url, setUrl] = useState(friend.url);
+  const [accepted, setAccepted] = useState(friend.accepted);
+  const [sortOrder, setSortOrder] = useState(friend.sort_order || 0);
+  const [modalIsOpen, setIsOpen] = useState(false);
+  const { showConfirm, ConfirmUI } = useConfirm();
+  const { showAlert, AlertUI } = useAlert();
+  const unhealthy = Boolean(friend.health?.length);
 
-    const updateFriend = useCallback(() => {
-        client.friend.update(friend.id, {
-            avatar,
-            name,
-            desc,
-            url,
-            accepted: status,
-            sort_order: sortOrder
-        }).then(({ error }) => {
-            if (error) {
-                showAlert(error.value as string)
-            } else {
-                showAlert(t('update.success'), () => {
-                    window.location.reload()
-                })
-            }
+  const deleteFriend = useCallback(() => {
+    showConfirm(t("delete.title"), t("delete.confirm"), () => {
+      client.friend.delete(friend.id).then(({ error }) => {
+        if (error) {
+          showAlert(error.value as string);
+        } else {
+          showAlert(t("delete.success"), onChanged);
+        }
+      });
+    });
+  }, [friend.id, onChanged, showAlert, showConfirm, t]);
+
+  const updateFriend = useCallback(
+    (nextAccepted = accepted) => {
+      client.friend
+        .update(friend.id, {
+          avatar,
+          name,
+          desc,
+          url,
+          accepted: nextAccepted,
+          sort_order: sortOrder,
         })
-    }, [avatar, name, desc, url, status, sortOrder])
+        .then(({ error }) => {
+          if (error) {
+            showAlert(error.value as string);
+          } else {
+            showAlert(t("update.success"), () => {
+              setIsOpen(false);
+              onChanged();
+            });
+          }
+        });
+    },
+    [accepted, avatar, desc, friend.id, name, onChanged, showAlert, sortOrder, t, url],
+  );
 
-    const statusOption = [
-        { value: -1, label: t('friends.review.rejected') },
-        { value: 0, label: t('friends.review.waiting') },
-        { value: 1, label: t('friends.review.accepted') }
-    ]
-    return (
-        <>
-            <div className="jr-friend">
-              <a title={friend.name} href={friend.url} target="_blank" rel="noopener noreferrer" className="jr-friend-link">
-                <ImageWithFallback
-                    className="h-16 w-16 rounded-full"
-                    imageClassName={friend.health.length > 0 ? "grayscale" : ""}
-                    src={friend.avatar}
-                    alt={friend.name}
+  const statusOption = [
+    { value: -1, label: t("friends.review.rejected") },
+    { value: 0, label: t("friends.review.waiting") },
+    { value: 1, label: t("friends.review.accepted") },
+  ];
+
+  return (
+    <>
+      <div className={`jr-friend${unhealthy ? " is-unhealthy" : ""}`}>
+        <a title={friend.name} href={friend.url} target="_blank" rel="noopener noreferrer" className="jr-friend-link">
+          <ImageWithFallback
+            className="h-16 w-16 rounded-full"
+            imageClassName={unhealthy ? "grayscale" : ""}
+            src={friend.avatar}
+            alt={friend.name}
+          />
+          <p className="jr-friend-name">{friend.name}</p>
+          {friend.desc && !unhealthy ? <p className="jr-friend-desc">{friend.desc}</p> : null}
+          <span className="jr-friend-badges">
+            {friend.accepted !== 1 && (
+              <span className={`jr-friend-badge is-${friend.accepted === 0 ? "wait" : "danger"}`}>
+                {statusOption[friend.accepted + 1]?.label}
+              </span>
+            )}
+            {unhealthy ? <span className="jr-friend-badge is-warn">{errorHumanize(friend.health)}</span> : null}
+          </span>
+        </a>
+        <div className="jr-friend-actions">
+          {admin && friend.accepted !== 1 ? (
+            <>
+              <button type="button" className="is-ok" onClick={() => updateFriend(1)} aria-label={t("friends.review.accepted")}>
+                <i className="ri-check-line" aria-hidden="true" />
+              </button>
+              <button type="button" className="is-danger" onClick={() => updateFriend(-1)} aria-label={t("friends.review.rejected")}>
+                <i className="ri-close-line" aria-hidden="true" />
+              </button>
+            </>
+          ) : null}
+          {(profile?.permission || profile?.id === friend.uid) && (
+            <button type="button" onClick={() => setIsOpen(true)} aria-label={t("update$sth", { sth: friend.name })} className="jr-friend-edit">
+              <i className="ri-settings-line" aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <Modal
+        isOpen={modalIsOpen}
+        onRequestClose={() => setIsOpen(false)}
+        contentLabel={t("update$sth", { sth: friend.name })}
+        panelClassName="overflow-visible p-6"
+      >
+        <div className="jr-friend-modal">
+          <ImageWithFallback
+            className="h-16 w-16 rounded-xl"
+            imageClassName={unhealthy ? "grayscale" : ""}
+            src={friend.avatar}
+            alt={friend.name}
+          />
+          <div className="jr-friend-form">
+            <FormField label={t("sitename")} value={name} onChange={setName} />
+            <FormField label={t("avatar.url")} value={avatar} onChange={setAvatar} />
+            <FormField label={t("url")} value={url} onChange={setUrl} />
+            <FormField label={t("description")} value={desc} onChange={setDesc} full />
+            {profile?.permission ? (
+              <label className="jr-field-label">
+                <span>{t("status")}</span>
+                <SearchableSelect
+                  value={String(accepted)}
+                  onChange={(nextValue) => {
+                    const parsed = Number(nextValue);
+                    if (!Number.isNaN(parsed)) setAccepted(parsed);
+                  }}
+                  options={statusOption.map((option) => ({ label: option.label, value: String(option.value) }))}
+                  placeholder={t("status")}
+                  searchPlaceholder={t("status")}
                 />
-                <p className="mt-1 max-w-full truncate text-center text-base">{friend.name}</p>
-                {friend.health.length == 0 && <p className="line-clamp-2 max-w-full text-center text-sm text-neutral-500 [overflow-wrap:anywhere]">{friend.desc}</p>}
-                {friend.accepted !== 1 && <p className={`${friend.accepted === 0 ? "t-primary" : "text-theme"}`}>{statusOption[friend.accepted + 1].label}</p>}
-                {friend.health.length > 0 && <p className="max-w-full text-center text-sm text-gray-500 [overflow-wrap:anywhere]">{errorHumanize(friend.health)}</p>}
-              </a>
-              {(profile?.permission || profile?.id === friend.uid) &&
-                <button type="button" onClick={() => setIsOpen(true)} aria-label={t('update$sth', { sth: friend.name })} className="jr-friend-edit">
-                    <i className="ri-settings-line" aria-hidden="true"></i>
-                </button>}
-            </div>
+              </label>
+            ) : null}
+            {profile?.permission ? (
+              <FormField
+                label={t("sort_order")}
+                value={String(sortOrder)}
+                onChange={(value) => setSortOrder(parseInt(value) || 0)}
+                type="number"
+              />
+            ) : null}
+          </div>
+          <div className="jr-friend-modal-actions">
+            <button type="button" className="jr-btn jr-btn-ghost is-danger" onClick={deleteFriend}>
+              {t("delete.title")}
+            </button>
+            <button type="button" className="jr-btn" onClick={() => updateFriend()}>
+              {t("save")}
+            </button>
+          </div>
+        </div>
+      </Modal>
+      <ConfirmUI />
+      <AlertUI />
+    </>
+  );
+}
 
-            <Modal
-                isOpen={modalIsOpen}
-                onRequestClose={() => setIsOpen(false)}
-                contentLabel={t('update$sth', { sth: friend.name })}
-                panelClassName="overflow-visible p-6"
-            >
-                <div className="relative flex w-full flex-col items-center justify-start">
-                    <ImageWithFallback
-                        className="h-16 w-16 rounded-xl"
-                        imageClassName={friend.health.length > 0 ? "grayscale" : ""}
-                        src={friend.avatar}
-                        alt={friend.name}
-                    />
-                    {profile?.permission &&
-                        <div className="flex flex-col w-full items-start mt-4 px-4">
-                            <div className="flex flex-row justify-between w-full items-center">
-                                <div className="flex flex-col">
-                                    <p className="text-lg dark:text-white">
-                                        {t('status')}
-                                    </p>
-                                </div>
-                                <div className="flex flex-row items-center justify-center space-x-4">
-                                    <SearchableSelect
-                                        value={String(status)}
-                                        onChange={(nextValue) => {
-                                            const parsed = Number(nextValue)
-                                            if (!Number.isNaN(parsed)) {
-                                                setStatus(parsed)
-                                            }
-                                        }}
-                                        options={statusOption.map((option) => ({
-                                            label: option.label,
-                                            value: String(option.value),
-                                        }))}
-                                        placeholder={t('status')}
-                                        searchPlaceholder={t('status')}
-                                    />
-                                </div>
-                            </div>
-                            <div className="flex flex-row justify-between w-full items-center mt-2">
-                                <div className="flex flex-col">
-                                    <p className="text-lg dark:text-white">
-                                        {t('sort_order')}
-                                    </p>
-                                </div>
-                                <div className="flex flex-row items-center justify-center space-x-4">
-                                    <Input
-                                        value={sortOrder.toString()} 
-                                        setValue={(val) => setSortOrder(parseInt(val) || 0)} 
-                                        placeholder={t('sort_order')}
-                                        variant="flat"
-                                    />
-                                </div>
-                            </div>
-                        </div>
-                    }
-                    <Input value={name} setValue={setName} placeholder={t('sitename')} variant="flat" className="mt-4" />
-                    <Input value={desc} setValue={setDesc} placeholder={t('description')} variant="flat" className="mt-2" />
-                    <Input value={avatar} setValue={setAvatar} placeholder={t('avatar.url')} variant="flat" className="mt-2" />
-                    <Input value={url} setValue={setUrl} placeholder={t('url')} variant="flat" className="my-2" />
-                    <div className='flex flex-row justify-center space-x-2'>
-                        <FlatActionButton onClick={deleteFriend} className="mt-2 text-theme">{t('delete.title')}</FlatActionButton>
-                        <FlatActionButton onClick={updateFriend} className="mt-2 t-primary">{t('save')}</FlatActionButton>
-                    </div>
-                </div>
-            </Modal>
-            <ConfirmUI />
-            <AlertUI />
-        </>
-    )
+function FormField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  full = false,
+}: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  placeholder?: string;
+  type?: string;
+  full?: boolean;
+}) {
+  return (
+    <label className={`jr-field-label${full ? " jr-friend-form-full" : ""}`}>
+      <span>{label}</span>
+      <input
+        className="jr-field"
+        type={type}
+        value={value}
+        placeholder={placeholder}
+        onChange={(event) => onChange(event.target.value)}
+      />
+    </label>
+  );
 }
 
 function errorHumanize(error: string) {
-    if (error === "certificate has expired" || error == "526") {
-        return "证书已过期"
-    } else if (error.includes("Unable to connect") || error == "521" || error == "522") {
-        return "无法访问"
-    }
-    return error
+  if (error === "certificate has expired" || error === "526") {
+    return "证书已过期";
+  }
+  if (error.includes("Unable to connect") || error === "521" || error === "522") {
+    return "无法访问";
+  }
+  return error;
 }
