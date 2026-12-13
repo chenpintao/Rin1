@@ -4,6 +4,11 @@ const ROOT_FEED_PATTERN = /^\/(rss\.xml|atom\.xml|rss\.json|feed\.json|feed\.xml
 const APP_PUBLIC_ROUTE_PATTERN = /^\/(favicon|favicon\.ico)(?:\/|$)/;
 // 由 Worker 直接处理的元数据路由（sitemap / robots），需在静态资源分支之前路由到 Hono 应用
 const APP_META_ROUTE_PATTERN = /^\/(sitemap\.xml|robots\.txt)$/;
+const BING_SITE_AUTH_PATH = "/BingSiteAuth.xml";
+const BING_SITE_AUTH_XML = `<?xml version="1.0"?>
+<users>
+\t<user>8BC3277E1863839EACB568195051E72E</user>
+</users>`;
 
 function isApiRequest(pathname: string) {
   return pathname.startsWith("/api/");
@@ -25,6 +30,10 @@ function isAppPublicRoute(pathname: string) {
 
 function isMetaRoute(pathname: string) {
   return APP_META_ROUTE_PATTERN.test(pathname);
+}
+
+function isBingSiteAuthRequest(pathname: string) {
+  return pathname === BING_SITE_AUTH_PATH;
 }
 
 function isStaticAssetRequest(pathname: string) {
@@ -85,6 +94,14 @@ export async function handleFetch(
 
   if (isMetaRoute(pathname)) {
     return getApp().fetch(request, env);
+  }
+
+  if (isBingSiteAuthRequest(pathname)) {
+    return new Response(BING_SITE_AUTH_XML, {
+      headers: {
+        "Content-Type": "application/xml; charset=UTF-8",
+      },
+    });
   }
 
   if (isStaticAssetRequest(pathname)) {

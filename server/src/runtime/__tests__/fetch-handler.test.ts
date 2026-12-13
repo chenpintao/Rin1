@@ -56,4 +56,20 @@ describe("handleFetch", () => {
     expect(new URL(getAppFetch.mock.calls[0][0].url).pathname).toBe("/blob/images/test.txt");
     expect(getAppFetch.mock.calls[0][2]).toBe(executionContext);
   });
+
+  it("serves the Bing site verification XML directly", async () => {
+    const { handleFetch } = await import("../fetch-handler");
+
+    const response = await handleFetch(
+      new Request("http://localhost/BingSiteAuth.xml"),
+      {} as Env,
+    );
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Content-Type")).toBe("application/xml; charset=UTF-8");
+    expect(await response.text()).toContain(
+      "<user>8BC3277E1863839EACB568195051E72E</user>",
+    );
+    expect(getAppFetch).toHaveBeenCalledTimes(0);
+  });
 });
